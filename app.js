@@ -722,14 +722,16 @@ function renderChallengerGrid() {
       const stats = getPlayerDrawStats(c.nick);
       const btn = document.createElement('button');
       btn.type = 'button';
+      const paid = Math.max(0, stats.total - stats.free);
       btn.className = `player-chip ${current === c.nick ? 'selected' : ''} ${stats.free > 0 ? 'done-5' : ''}`;
-      const badgeLabel = stats.free > 0 ? '免費✓' : stats.total > 0 ? `${stats.total}抽` : '待領';
+      const freeLabel = stats.free > 0 ? '免費✓' : '免費未抽';
+      const paidLabel = paid > 0 ? ` ・ 付費 ${paid} 抽` : '';
       btn.innerHTML = `
         <div class="player-chip-top">
           <span class="player-chip-nick">${c.nick}</span>
-          <span class="player-chip-cnt">${badgeLabel}</span>
+          <span class="player-chip-cnt">${freeLabel}</span>
         </div>
-        ${c.real ? `<span class="player-chip-real">${c.real}</span>` : ''}
+        <span class="player-chip-real">${c.real ? `${c.real}` : ''}${paid > 0 ? (c.real ? paidLabel : `付費 ${paid} 抽`) : ''}</span>
       `;
       btn.addEventListener('click', () => {
         inp.value = c.nick;
@@ -789,7 +791,8 @@ function updatePlayerDrawBadge() {
   btnText.textContent = `👤 ${nick}`;
   btn.classList.add('has-player');
   const stats = getPlayerDrawStats(nick);
-  badge.textContent = stats.free > 0 ? `已抽 ${stats.total} 次（含免費 ${stats.free}）` : `已抽 ${stats.total} 次`;
+  const paid = Math.max(0, stats.total - stats.free);
+  badge.textContent = `${stats.free > 0 ? '免費✓' : '免費未抽'} ｜ 付費 ${paid} 抽`;
   badge.classList.remove('hidden');
 }
 
