@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v29';
+const STORAGE_KEY = 'gary35_pubg_kuji_v30';
 // Weight for each SP ticket so at 150 full pool (147 normal + 3 SP), each SP is ~0.20% (0.295 / 147.885)
 const SP_TICKET_WEIGHT = 0.295;
 
@@ -83,7 +83,7 @@ const DEFAULT_PRIZES = [
     total: 1,
     category: 'sp',
     contain: true,
-    image: './assets/prize-sp-ezreal.jpg',
+    image: './assets/prize-sp-ezreal.jpg?v=2',
     callout: 'WINNER WINNER! PULSEFIRE AIRDROP!!',
     flavor: '⚡ 該展現真正的技術了！絕版脈衝火焰伊澤瑞爾！',
     beamColor: 'rgba(77, 141, 255, 0.92)',
