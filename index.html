@@ -119,12 +119,14 @@
       <div class="command-dock">
         <div class="challenger-box">
           <div class="challenger-label-row">
-            <label for="playerNameInput">PLAYER TAG // 挑戰者代號</label>
+            <label>PLAYER TAG // 挑戰者代號</label>
             <span id="playerDrawCountBadge" class="player-count-badge hidden">已抽 0 次</span>
           </div>
-          <select id="playerNameInput" class="challenger-select" aria-label="選擇挑戰者">
-            <option value="">— 請選擇挑戰者（共 23 位）—</option>
-          </select>
+          <button id="challengerPickerBtn" class="challenger-picker-btn" type="button">
+            <span id="challengerBtnText">👤 點此快速選挑戰者（23 人）</span>
+            <span class="picker-arrow">▾</span>
+          </button>
+          <input id="playerNameInput" type="hidden" value="" />
         </div>
 
         <div class="draw-buttons">
@@ -332,6 +334,25 @@
           <button id="finishRevealBtn" class="draw-btn draw-btn-outline" type="button">返回戰場</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 1-Tap 23-Guest Challenger Grid Picker Modal (Zero-Scroll on iPad mini) -->
+  <div id="challengerModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="選擇挑戰者">
+    <div class="modal-backdrop" id="challengerBackdrop"></div>
+    <div class="challenger-modal-card hud-frame">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+      <div class="challenger-modal-head">
+        <div>
+          <span class="section-kicker">SQUAD ROSTER // 23 PLAYERS</span>
+          <h3>點選挑戰者代號</h3>
+        </div>
+        <button id="closeChallengerModalBtn" class="close-x" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div id="challengerGrid" class="challenger-grid"></div>
     </div>
   </div>
 

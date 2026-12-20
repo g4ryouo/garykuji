@@ -8,29 +8,29 @@ const STORAGE_KEY = 'gary35_pubg_kuji_v18';
 const SP_TICKET_WEIGHT = 0.239;
 
 const CHALLENGERS = [
-  'Mathew（梁廷達）',
-  'ZOD（張博誠）',
-  'Andy（Andy Tsai）',
-  'Anne（宋安妮）',
-  'Hayes（蔡宇軒）',
-  '宏彬',
-  'KaiKai（許庭愷）',
-  '承儒（吳承儒）',
-  '👑 旭寶（陳冠旭・壽星）',
-  'Connie（邱郁庭）',
-  'Mike',
-  'Koning',
-  '二哈（吳政霆）',
-  '烏龍（莊子鈞）',
-  'Nicky（Nicky Pacl）',
-  '小恩',
-  '凱爾',
-  'Emily',
-  '尚尚',
-  'Cindy（柳昕逸）',
-  '濱濱（周澗濱）',
-  'Lyla（楊雅琍）',
-  'Danny'
+  { nick: 'Mathew', real: '梁廷達' },
+  { nick: 'ZOD', real: '張博誠' },
+  { nick: 'Andy', real: 'Andy Tsai' },
+  { nick: 'Anne', real: '宋安妮' },
+  { nick: 'Hayes', real: '蔡宇軒' },
+  { nick: '宏彬', real: '' },
+  { nick: 'KaiKai', real: '許庭愷' },
+  { nick: '承儒', real: '吳承儒' },
+  { nick: '👑 旭寶', real: '陳冠旭・壽星' },
+  { nick: 'Connie', real: '邱郁庭' },
+  { nick: 'Mike', real: '' },
+  { nick: 'Koning', real: '' },
+  { nick: '二哈', real: '吳政霆' },
+  { nick: '烏龍', real: '莊子鈞' },
+  { nick: 'Nicky', real: 'Nicky Pacl' },
+  { nick: '小恩', real: '' },
+  { nick: '凱爾', real: '' },
+  { nick: 'Emily', real: '' },
+  { nick: '尚尚', real: '' },
+  { nick: 'Cindy', real: '柳昕逸' },
+  { nick: '濱濱', real: '周澗濱' },
+  { nick: 'Lyla', real: '楊雅琍' },
+  { nick: 'Danny', real: '' }
 ];
 
 const DEFAULT_PRIZES = [
@@ -643,31 +643,78 @@ function initEmbers() {
   }
 }
 
-function initChallengerSelect() {
-  const sel = document.getElementById('playerNameInput');
-  if (!sel) return;
-  sel.innerHTML = '<option value="">— 請選擇挑戰者（共 23 位）—</option>';
-  CHALLENGERS.forEach((name, idx) => {
-    const opt = document.createElement('option');
-    opt.value = name;
-    opt.textContent = `${String(idx + 1).padStart(2, '0')}. ${name}`;
-    sel.appendChild(opt);
+function getPlayerDrawStats(nick) {
+  const draws = state.history.filter(
+    (h) => h.ticketNumber !== 'LAST' && (h.player === nick || h.player === `${nick}（活動免費抽）`)
+  );
+  const free = draws.filter((h) => h.player.includes('活動免費抽')).length;
+  return { total: draws.length, free };
+}
+
+function renderChallengerGrid() {
+  const grid = document.getElementById('challengerGrid');
+  const inp = document.getElementById('playerNameInput');
+  if (!grid || !inp) return;
+  const current = inp.value;
+  grid.innerHTML = '';
+
+  CHALLENGERS.forEach((c) => {
+    const stats = getPlayerDrawStats(c.nick);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `player-chip ${current === c.nick ? 'selected' : ''} ${stats.total >= 5 ? 'done-5' : ''}`;
+    btn.innerHTML = `
+      <div class="player-chip-top">
+        <span class="player-chip-nick">${c.nick}</span>
+        <span class="player-chip-cnt">${stats.total}/5</span>
+      </div>
+      ${c.real ? `<span class="player-chip-real">${c.real}</span>` : ''}
+    `;
+    btn.addEventListener('click', () => {
+      inp.value = c.nick;
+      document.getElementById('challengerModal').classList.add('hidden');
+      updatePlayerDrawBadge();
+    });
+    grid.appendChild(btn);
   });
-  sel.addEventListener('change', updatePlayerDrawBadge);
+}
+
+function initChallengerSelect() {
+  const openBtn = document.getElementById('challengerPickerBtn');
+  const modal = document.getElementById('challengerModal');
+  const closeBtn = document.getElementById('closeChallengerModalBtn');
+  const backdrop = document.getElementById('challengerBackdrop');
+
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', () => {
+      renderChallengerGrid();
+      modal.classList.remove('hidden');
+    });
+  }
+  const close = () => modal?.classList.add('hidden');
+  closeBtn?.addEventListener('click', close);
+  backdrop?.addEventListener('click', close);
 }
 
 function updatePlayerDrawBadge() {
-  const sel = document.getElementById('playerNameInput');
+  const inp = document.getElementById('playerNameInput');
+  const btn = document.getElementById('challengerPickerBtn');
+  const btnText = document.getElementById('challengerBtnText');
   const badge = document.getElementById('playerDrawCountBadge');
-  if (!sel || !badge) return;
-  const name = sel.value;
-  if (!name) {
+  if (!inp || !badge || !btnText || !btn) return;
+
+  const nick = inp.value;
+  if (!nick) {
+    btnText.textContent = '👤 點此快速選挑戰者（23 人）';
+    btn.classList.remove('has-player');
     badge.classList.add('hidden');
     return;
   }
-  const draws = state.history.filter((h) => h.ticketNumber !== 'LAST' && (h.player === name || h.player === `${name}（活動免費抽）`));
-  const freeDraws = draws.filter((h) => h.player.includes('活動免費抽')).length;
-  badge.textContent = freeDraws > 0 ? `已抽 ${draws.length} 次（含免費 ${freeDraws}）` : `已抽 ${draws.length} 次`;
+
+  btnText.textContent = `👤 ${nick}`;
+  btn.classList.add('has-player');
+  const stats = getPlayerDrawStats(nick);
+  badge.textContent = stats.free > 0 ? `已抽 ${stats.total} 次（含免費 ${stats.free}）` : `已抽 ${stats.total} 次`;
   badge.classList.remove('hidden');
 }
 
