@@ -722,11 +722,12 @@ function renderChallengerGrid() {
       const stats = getPlayerDrawStats(c.nick);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `player-chip ${current === c.nick ? 'selected' : ''} ${stats.total >= 5 ? 'done-5' : ''}`;
+      btn.className = `player-chip ${current === c.nick ? 'selected' : ''} ${stats.free > 0 ? 'done-5' : ''}`;
+      const badgeLabel = stats.free > 0 ? '免費✓' : stats.total > 0 ? `${stats.total}抽` : '待領';
       btn.innerHTML = `
         <div class="player-chip-top">
           <span class="player-chip-nick">${c.nick}</span>
-          <span class="player-chip-cnt">${stats.total}/5</span>
+          <span class="player-chip-cnt">${badgeLabel}</span>
         </div>
         ${c.real ? `<span class="player-chip-real">${c.real}</span>` : ''}
       `;
