@@ -2926,7 +2926,27 @@ input, textarea, select {
   .sp-card { display: grid; grid-template-columns: 190px 1fr; }
   .sp-card .sp-media { aspect-ratio: 1 / 1; }
   .prize-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Make 9th card (I賞 Doraemon) full-width horizontal on iPad 2-col so zero empty slot! */
+  .prize-grid .prize-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+  .prize-grid .prize-card:last-child:nth-child(odd) .prize-thumb {
+    width: 240px;
+    aspect-ratio: 4 / 3;
+    flex-shrink: 0;
+  }
   .prize-supply-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Make 媽咪賞 (O) full-width horizontal on iPad 2-col above full-width N賞 (PUBG) */
+  .prize-supply-grid .prize-card:nth-child(5) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+  .prize-supply-grid .prize-card:nth-child(5) .prize-thumb {
+    width: 240px;
+    aspect-ratio: 4 / 3;
+    flex-shrink: 0;
+  }
   .pop-card { grid-template-columns: 190px 1fr; }
   .detail-card { grid-template-columns: 1fr; }
   .detail-media { max-width: 240px; margin: 0 auto; }
