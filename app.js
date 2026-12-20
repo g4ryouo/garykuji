@@ -351,7 +351,7 @@ const DEFAULT_PRIZES = [
     subtitle: '進擊的巨人／海賊王／排球少年／JOJO 等正版日版小獎任選',
     description: '壽星親自從日本與各大一番賞帶回來的正版未拆小獎大禮包！包含進擊的巨人透明海報、海賊王懸賞單海報、排球少年／JOJO／獵人各式毛巾、壓克力、盲袋吊飾現場隨你挑。',
     maxValue: 150,
-    total: 46,
+    total: 32,
     category: 'small',
     contain: true,
     image: './assets/prize-i-jp-small.jpg',
@@ -401,18 +401,22 @@ const DEFAULT_PRIZES = [
   {
     id: 'N',
     tier: 'N 賞',
-    name: 'PUBG 絕地求生 壽星私藏戰術周邊',
-    subtitle: '三級頭・平底鍋・空投戰術精神加持｜現場限定 PUBG 神秘周邊',
-    description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
+    name: 'PUBG 戰術補給｜Red Bull ＆ 壽星私藏周邊',
+    subtitle: 'Red Bull 能量飲料 ×24 罐＋神秘戰術周邊 ×6｜拿去找承儒調酒！',
+    description: '共 30 份 PUBG 戰術補給，包含 24 罐 Red Bull 能量飲料及 6 份其他戰術周邊，先抽先選。Red Bull 可以拿去跟承儒調酒，戰場榮耀無價 😂',
     maxValue: 0,
     hideValue: true,
-    total: 16,
+    total: 30,
     category: 'small',
     wideCard: true,
-    contain: false,
-    image: './assets/prize-n-pubg.svg',
+    contain: true,
+    image: './assets/prize-n-redbull.jpg',
+    previewImage: './assets/prize-n-airdrop.webp',
+    previewImageAlt: '空投箱圖樣',
+    previewThirdImage: './assets/prize-n-helmet.webp',
+    previewThirdImageAlt: '三級頭盔圖樣',
     callout: 'WINNER WINNER! PRICELESS PUBG LOOT!',
-    flavor: '🍳 大吉大利！無價的 PUBG 戰術周邊 GET 😂',
+    flavor: '🥤 戰術補給 GET！Red Bull 可以拿去找承儒調酒！',
     beamColor: 'rgba(242, 169, 0, 0.72)',
     smokeColor: 'rgba(242, 169, 0, 0.65)'
   }
@@ -917,6 +921,23 @@ function loadState() {
             migrated = true;
           }
         }
+        // Reallocate fourteen unopened L tickets to N, keeping the pool at 150.
+        const nPrize = state.prizes.find((prize) => prize.id === 'N');
+        const lPrize = state.prizes.find((prize) => prize.id === 'L');
+        if (nPrize?.total === 16 && lPrize?.total === 46) {
+          const replacements = state.tickets.filter((ticket) => ticket.prizeId === 'L' && !ticket.opened).slice(0, 14);
+          if (replacements.length === 14) {
+            nPrize.total = 30;
+            lPrize.total = 32;
+            replacements.forEach((ticket) => { ticket.prizeId = 'N'; });
+            migrated = true;
+          }
+        }
+        if (nPrize && nPrize.total === 30 && nPrize.image?.split('?')[0] === './assets/prize-n-pubg.svg') {
+          const defaultN = DEFAULT_PRIZES.find((prize) => prize.id === 'N');
+          for (const key of ['name', 'subtitle', 'description', 'contain', 'image', 'previewImage', 'previewImageAlt', 'previewThirdImage', 'previewThirdImageAlt', 'flavor']) nPrize[key] = defaultN[key];
+          migrated = true;
+        }
         // Refresh built-in photos while preserving images uploaded by the host.
         const photoUpdates = {
           './assets/prize-b-joseph.jpg': './assets/prize-b-joseph-official.jpg',
@@ -1224,9 +1245,10 @@ function renderPrizes() {
     card.dataset.prizeId = p.id;
     const galleryPreview = ['H', 'K2'].includes(p.id) && p.gallery?.length;
     card.innerHTML = `
-      <div class="prize-thumb ${p.contain ? 'contain-img' : ''} ${p.previewImage && !galleryPreview ? 'prize-thumb-split' : ''} ${galleryPreview ? 'prize-thumb-gallery' : ''}">
+      <div class="prize-thumb ${p.contain ? 'contain-img' : ''} ${p.previewThirdImage ? 'prize-thumb-tactical' : p.previewImage && !galleryPreview ? 'prize-thumb-split' : ''} ${galleryPreview ? 'prize-thumb-gallery' : ''}">
         ${galleryPreview ? p.gallery.map((item) => `<img src="${item.image}" alt="${item.label}" loading="lazy" />`).join('') : `<img src="${p.image}" alt="${p.name}" loading="lazy" />`}
         ${p.previewImage && !galleryPreview ? `<img src="${p.previewImage}" alt="${p.previewImageAlt || p.name}" loading="lazy" />` : ''}
+        ${p.previewThirdImage ? `<img src="${p.previewThirdImage}" alt="${p.previewThirdImageAlt || p.name}" loading="lazy" />` : ''}
         <span class="tier-badge ${getTierBadgeClass(p.category)}">${p.tier}</span>
         ${p.hideValue ? '' : `<span class="value-float">${formatPrizeValue(p, '最高預估')}</span>`}
         ${isSoldOut ? '<div class="claimed-stamp">CLAIMED</div>' : ''}
@@ -1744,11 +1766,19 @@ function renderPopCard(result, playAnim = true) {
   document.getElementById('popCallout').textContent = p.callout || 'AIRDROP CONFIRMED!';
   document.getElementById('popImg').src = p.image;
   const extraImage = document.getElementById('popImgSecondary');
+  const thirdImage = document.getElementById('popImgTertiary');
   extraImage.classList.toggle('hidden', !p.previewImage);
-  extraImage.closest('.pop-img-wrap').classList.toggle('pop-img-pair', Boolean(p.previewImage));
+  thirdImage.classList.toggle('hidden', !p.previewThirdImage);
+  const imageWrap = extraImage.closest('.pop-img-wrap');
+  imageWrap.classList.toggle('pop-img-pair', Boolean(p.previewImage && !p.previewThirdImage));
+  imageWrap.classList.toggle('pop-img-trio', Boolean(p.previewThirdImage));
   if (p.previewImage) {
     extraImage.src = p.previewImage;
     extraImage.alt = p.previewImageAlt || p.name;
+  }
+  if (p.previewThirdImage) {
+    thirdImage.src = p.previewThirdImage;
+    thirdImage.alt = p.previewThirdImageAlt || p.name;
   }
   const badge = document.getElementById('popTierBadge');
   badge.textContent = p.tier;
