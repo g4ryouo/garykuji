@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v21';
+const STORAGE_KEY = 'gary35_pubg_kuji_v22';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -339,21 +339,21 @@ const DEFAULT_PRIZES = [
   {
     id: 'O',
     tier: '媽咪賞',
-    name: '媽咪愛心贊助賞（唐舖子禮盒 ／ 維尼100週年陶瓷盤）',
-    subtitle: '唐舖子 TANG SHOP 粉色伴手禮盒 ／ 迪士尼小熊維尼 100週年造型陶瓷盤（各 1 個）',
-    description: '壽星媽媽愛心加碼贊助！內含唐舖子粉色 Sweet day 禮盒（預估市價約 NT$499）與 7-ELEVEN 小熊維尼 100週年紀念限定款造型陶瓷盤（活動價 NT$149，轉售最高約 NT$250），共 2 個先抽先選！',
-    maxValue: 499,
+    name: '媽咪愛心贊助賞（唐舖子刀叉組 ／ 維尼100週年陶瓷盤）',
+    subtitle: '唐舖子 Sweet day 刀叉餐具組 ／ 迪士尼小熊維尼 100週年造型陶瓷盤（各 1 個）',
+    description: '壽星媽媽愛心加碼贊助！內含唐舖子粉色 Sweet day 刀叉組（預估約 NT$199）與 7-ELEVEN 小熊維尼 100週年紀念限定款造型陶瓷盤（活動價 NT$149，轉售最高約 NT$250），共 2 個先抽先選！',
+    maxValue: 250,
     total: 2,
     category: 'chiikawa',
     contain: true,
-    image: './assets/prize-mom-mix.jpg?v=2',
+    image: './assets/prize-mom-mix.jpg?v=3',
     callout: 'MOM SPONSORED SPECIAL DROP ♥',
     flavor: '💖 感謝媽咪贊助！實用又可愛帶回家！',
     beamColor: 'rgba(255, 143, 177, 0.88)',
     smokeColor: 'rgba(255, 211, 77, 0.8)',
     gallery: [
-      { label: '唐舖子 Sweet day 禮盒', value: 499, image: './assets/prize-mom-tang.jpg?v=2' },
-      { label: '維尼 100週年陶瓷盤', value: 250, image: './assets/prize-mom-pooh.jpg?v=2' }
+      { label: '唐舖子 刀叉組', value: 199, image: './assets/prize-mom-tang.jpg?v=3' },
+      { label: '維尼 100週年陶瓷盤', value: 250, image: './assets/prize-mom-pooh.jpg?v=3' }
     ]
   }
 ];
