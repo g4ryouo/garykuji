@@ -2768,6 +2768,18 @@ input, textarea, select {
   border-bottom: 1px solid var(--color-hairline);
 }
 
+.admin-backup-section {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-hairline);
+  background: rgba(242, 169, 0, 0.05);
+}
+
+.admin-backup-section h4 { margin: 0 0 8px; color: #ffd34d; }
+.admin-backup-section .admin-actions-bar { padding: 0; border-bottom: 0; }
+.admin-backup-status { margin: 8px 0 0; color: var(--color-muted); font-size: 12.5px; line-height: 1.4; }
+.admin-backup-status:empty { display: none; }
+.admin-backup-status.error { color: #ff7868; }
+
 .admin-hint {
   margin: 0;
   padding: 10px 20px;

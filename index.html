@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261220ae" />
+  <link rel="stylesheet" href="./styles.css?v=20261220af" />
 </head>
 <body>
   <!-- 2026bd.shiuverse.com Matching Tactical Layers -->
@@ -418,7 +418,6 @@
       <button id="closeHistoryBtn" class="close-x" type="button">✕</button>
     </div>
     <div class="drawer-toolbar">
-      <button id="undoLastBtn" class="mini-btn" type="button">↩ 復原上一抽</button>
       <button id="exportLogBtn" class="mini-btn" type="button">⬇ 匯出紀錄</button>
     </div>
     <details class="leaderboard-details" open>
@@ -447,6 +446,18 @@
       <button id="restoreDefaultBtn" class="mini-btn" type="button">恢復預設獎品</button>
     </div>
 
+    <section class="admin-backup-section" aria-label="抽獎資料管理">
+      <h4>抽獎資料管理</h4>
+      <div class="admin-actions-bar">
+        <button id="undoLastBtn" class="mini-btn mini-btn-danger" type="button">↩ 復原上一組抽獎</button>
+        <button id="downloadBackupBtn" class="mini-btn mini-btn-gold" type="button">⬇ 匯出完整備份</button>
+        <button id="importBackupBtn" class="mini-btn" type="button">⬆ 匯入備份還原</button>
+        <input id="backupFileInput" type="file" accept=".json,application/json" hidden />
+      </div>
+      <p id="lastDrawSummary" class="admin-backup-status"></p>
+      <p id="backupStatus" class="admin-backup-status" role="status" aria-live="polite"></p>
+    </section>
+
     <p class="admin-hint">
       可即時修改獎品名稱、最高預估價值、總數量，或點擊「更換圖片」上傳照片（自動儲存在本機瀏覽器，重整不遺失）。修改數量後請按「重置並重新洗籤」生效。
     </p>
@@ -454,6 +465,6 @@
     <div id="adminPrizeList" class="admin-prize-list"></div>
   </aside>
 
-  <script src="./app.js?v=20261220ad"></script>
+  <script src="./app.js?v=20261220af"></script>
 </body>
 </html>

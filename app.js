@@ -704,17 +704,151 @@ function buildFreshTickets(prizes) {
   }));
 }
 
-function saveState() {
+function getSavedState() {
+  return {
+    prizes: state.prizes,
+    tickets: state.tickets,
+    history: state.history,
+    soundOn: state.soundOn
+  };
+}
+
+function saveState(snapshot = getSavedState()) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      prizes: state.prizes,
-      tickets: state.tickets,
-      history: state.history,
-      soundOn: state.soundOn
-    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    return true;
   } catch (e) {
     console.warn('localStorage save failed:', e);
+    return false;
   }
+}
+
+function createBackup() {
+  return {
+    format: 'gary35-kuji-backup',
+    version: 1,
+    savedAt: new Date().toISOString(),
+    data: getSavedState()
+  };
+}
+
+function readBackup(backup) {
+  if (!backup || backup.format !== 'gary35-kuji-backup' || backup.version !== 1) {
+    throw new Error('檔案格式不相符，請選擇壽星後台匯出的 JSON 備份。');
+  }
+  const data = backup.data;
+  if (!data || !Array.isArray(data.prizes) || !data.prizes.length || !Array.isArray(data.tickets) || !Array.isArray(data.history)) {
+    throw new Error('備份缺少獎品、抽籤或戰績資料。');
+  }
+  const prizeIds = new Map();
+  for (const prize of data.prizes) {
+    if (!prize || typeof prize.id !== 'string' || !prize.id || prizeIds.has(prize.id) ||
+        typeof prize.name !== 'string' || typeof prize.tier !== 'string' || typeof prize.category !== 'string' ||
+        typeof prize.subtitle !== 'string' || typeof prize.description !== 'string' || typeof prize.image !== 'string' ||
+        !Number.isFinite(prize.maxValue) || prize.maxValue < 0 || !Number.isInteger(prize.total) || prize.total < 0) {
+      throw new Error('備份的獎品資料不完整或重複。');
+    }
+    if (prize.gallery && (!Array.isArray(prize.gallery) || prize.gallery.some((item) => !item || typeof item.label !== 'string' || typeof item.image !== 'string' || !Number.isFinite(item.value)))) {
+      throw new Error('備份的獎品圖鑑資料有誤。');
+    }
+    prizeIds.set(prize.id, prize);
+  }
+  const tickets = new Map();
+  for (const ticket of data.tickets) {
+    const prize = prizeIds.get(ticket?.prizeId);
+    if (!ticket || !Number.isInteger(ticket.number) || ticket.number < 1 || tickets.has(ticket.number) ||
+        !prize || prize.isLastOne || typeof ticket.opened !== 'boolean' || typeof ticket.player !== 'string' || typeof ticket.time !== 'string') {
+      throw new Error('備份的抽籤資料有誤或包含重複座標。');
+    }
+    tickets.set(ticket.number, ticket);
+  }
+  const openedRecords = new Set();
+  let lastOneSeen = false;
+  for (const record of data.history) {
+    const prize = prizeIds.get(record?.prizeId);
+    if (!record || !prize || typeof record.player !== 'string' || typeof record.time !== 'string' ||
+        (record.drawId !== undefined && typeof record.drawId !== 'string')) {
+      throw new Error('備份的開獎紀錄有誤。');
+    }
+    if (record.ticketNumber === 'LAST') {
+      if (!prize.isLastOne || lastOneSeen || data.tickets.some((ticket) => !ticket.opened)) {
+        throw new Error('備份的最後賞紀錄與抽籤狀態不符。');
+      }
+      lastOneSeen = true;
+    } else {
+      const ticket = tickets.get(record.ticketNumber);
+      if (!ticket || !ticket.opened || ticket.prizeId !== record.prizeId || ticket.player !== record.player || ticket.time !== record.time || openedRecords.has(ticket.number) ||
+          (record.swapWith !== undefined && (!tickets.has(record.swapWith) || record.swapWith === ticket.number))) {
+        throw new Error('備份的開獎紀錄與空投座標不符。');
+      }
+      openedRecords.add(ticket.number);
+    }
+  }
+  if (data.tickets.some((ticket) => ticket.opened && !openedRecords.has(ticket.number))) {
+    throw new Error('備份有已開啟但缺少開獎紀錄的座標。');
+  }
+  return { prizes: data.prizes, tickets: data.tickets, history: data.history, soundOn: data.soundOn !== false };
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(createBackup(), null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const file = document.createElement('a');
+  const timestamp = new Date().toLocaleString('sv-SE').replace(/[: ]/g, '-');
+  file.href = url;
+  file.download = `gary35-kuji-backup-${timestamp}.json`;
+  file.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function getLastDrawRecords() {
+  const last = state.history.at(-1);
+  if (!last) return [];
+  if (last.drawId) {
+    let start = state.history.length - 1;
+    while (start > 0 && state.history[start - 1].drawId === last.drawId) start--;
+    return state.history.slice(start);
+  }
+  // Older saves did not identify batches. Always undo a final ticket with its bonus.
+  if (last.ticketNumber === 'LAST' && state.history.length > 1) return state.history.slice(-2);
+  return [last];
+}
+
+function undoLastDraw() {
+  const records = getLastDrawRecords();
+  if (!records.length) return false;
+  const tickets = structuredClone(state.tickets);
+  const ticketByNumber = new Map(tickets.map((ticket) => [ticket.number, ticket]));
+  const openedRecords = records.filter((record) => record.ticketNumber !== 'LAST');
+
+  for (const record of openedRecords) {
+    const ticket = ticketByNumber.get(record.ticketNumber);
+    if (!ticket?.opened || ticket.prizeId !== record.prizeId) throw new Error('上一組開獎紀錄與抽籤狀態不符。');
+    ticket.opened = false;
+    ticket.player = '';
+    ticket.time = '';
+  }
+
+  // Manual coordinate selection swaps prize assignments. Reverse those swaps in draw order's reverse.
+  for (const record of [...openedRecords].reverse()) {
+    if (record.swapWith === undefined) continue;
+    const ticket = ticketByNumber.get(record.ticketNumber);
+    const holder = ticketByNumber.get(record.swapWith);
+    if (!holder || holder.opened || holder === ticket) throw new Error('上一組座標交換紀錄有誤。');
+    [ticket.prizeId, holder.prizeId] = [holder.prizeId, ticket.prizeId];
+  }
+
+  const history = state.history.slice(0, -records.length);
+  if (!saveState({ ...getSavedState(), tickets, history })) throw new Error('無法儲存復原結果，原有開獎紀錄已保留。');
+  state.tickets = tickets;
+  state.history = history;
+  selectedTicketNumbers.clear();
+  lastBatch = [];
+  return true;
+}
+
+function drawTheaterIsOpen() {
+  return !document.getElementById('airdropModal').classList.contains('hidden');
 }
 
 function loadState() {
@@ -1228,6 +1362,14 @@ function renderLeaderboard() {
 }
 
 function renderAdmin() {
+  const records = getLastDrawRecords();
+  const drawCount = records.filter((record) => record.ticketNumber !== 'LAST').length;
+  const hasBonus = records.some((record) => record.ticketNumber === 'LAST');
+  const undoButton = document.getElementById('undoLastBtn');
+  undoButton.disabled = records.length === 0;
+  document.getElementById('lastDrawSummary').textContent = records.length
+    ? `上一組：${records[0].player} · ${drawCount} 抽${hasBonus ? ' ＋ 最後賞' : ''}${records[0].drawId ? '' : '（舊版紀錄）'}`
+    : '尚無可復原的抽獎紀錄。';
   const container = document.getElementById('adminPrizeList');
   container.innerHTML = '';
   getSortedPrizes().forEach((p) => {
@@ -1345,6 +1487,7 @@ function openDetailModal(prizeId) {
 const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'K2', 'L', 'M', 'N', 'O']);
 
 function executeDraw(count, explicitNumbers = null, options = {}) {
+  if (drawTheaterIsOpen()) return;
   const { freeCap = false } = options;
   const unopened = state.tickets.filter((t) => !t.opened);
   if (unopened.length === 0) {
@@ -1352,17 +1495,21 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
     return;
   }
 
+  const previousTickets = structuredClone(state.tickets);
+  const previousHistoryLength = state.history.length;
+  const swaps = new Map();
   let picked = [];
   if (explicitNumbers && explicitNumbers.length) {
     // Manual coordinate pick: draw prize using weighted RNG and swap into the chosen coordinate so 0.2% SP rate applies consistently
     const availablePool = [...unopened];
     for (const num of explicitNumbers) {
-      const targetTicket = state.tickets.find((t) => t.number === num && !t.opened);
+      const targetTicket = availablePool.find((t) => t.number === num);
       if (!targetTicket || availablePool.length === 0) continue;
       const chosenPrizeHolder = pickWeightedTicket(availablePool);
       const tmp = targetTicket.prizeId;
       targetTicket.prizeId = chosenPrizeHolder.prizeId;
       chosenPrizeHolder.prizeId = tmp;
+      if (targetTicket !== chosenPrizeHolder) swaps.set(targetTicket.number, chosenPrizeHolder.number);
       picked.push(targetTicket);
       const idx = availablePool.indexOf(targetTicket);
       if (idx !== -1) availablePool.splice(idx, 1);
@@ -1392,6 +1539,7 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
   const basePlayer = document.getElementById('playerNameInput').value.trim() || '生日趴特種兵';
   const player = freeCap ? `${basePlayer}（入場免費抽）` : basePlayer;
   const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const drawId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
   const batch = picked.map((t) => {
     t.opened = true;
@@ -1401,8 +1549,10 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
       ticketNumber: t.number,
       prizeId: t.prizeId,
       player,
-      time: nowStr
+      time: nowStr,
+      drawId
     };
+    if (swaps.has(t.number)) record.swapWith = swaps.get(t.number);
     state.history.push(record);
     return { ticketNumber: t.number, prize: getPrize(t.prizeId), player };
   });
@@ -1415,12 +1565,19 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
       ticketNumber: 'LAST',
       prizeId: lastOnePrize.id,
       player,
-      time: nowStr
+      time: nowStr,
+      drawId
     });
     batch.push({ ticketNumber: 'LAST ONE', prize: lastOnePrize, player, isLastOne: true });
   }
 
-  saveState();
+  if (!saveState()) {
+    state.tickets = previousTickets;
+    state.history.length = previousHistoryLength;
+    renderAll();
+    alert('本機儲存失敗，本次未扣除抽籤。請到壽星後台備份資料後再試。');
+    return;
+  }
   renderAll();
 
   lastBatch = batch;
@@ -1889,7 +2046,10 @@ function bindEvents() {
   document.getElementById('closeTheaterBtn').addEventListener('click', closeTheater);
   document.getElementById('finishRevealBtn').addEventListener('click', closeTheater);
   document.getElementById('drawAgainBtn').addEventListener('click', () => {
-    const count = lastBatch.length || 1;
+    if (document.getElementById('theaterFooter').classList.contains('hidden') ||
+        document.getElementById('drawAgainBtn').classList.contains('hidden')) return;
+    const count = lastBatch.filter((result) => !result.isLastOne).length || 1;
+    closeTheater();
     executeDraw(count);
   });
 
@@ -1980,19 +2140,6 @@ function bindEvents() {
   document.getElementById('closeAdminBtn').addEventListener('click', () => adminDrawer.classList.add('hidden'));
 
   // History actions
-  document.getElementById('undoLastBtn').addEventListener('click', () => {
-    const last = state.history.pop();
-    if (!last) return;
-    const t = state.tickets.find((x) => x.number === last.ticketNumber);
-    if (t) {
-      t.opened = false;
-      t.player = '';
-      t.time = '';
-    }
-    saveState();
-    renderAll();
-  });
-
   document.getElementById('exportLogBtn').addEventListener('click', () => {
     const lines = state.history.map((h, i) => {
       const p = getPrize(h.prizeId);
@@ -2006,6 +2153,59 @@ function bindEvents() {
   });
 
   // Admin actions
+  const backupStatus = document.getElementById('backupStatus');
+  const showBackupStatus = (message, isError = false) => {
+    backupStatus.textContent = message;
+    backupStatus.classList.toggle('error', isError);
+  };
+
+  document.getElementById('undoLastBtn').addEventListener('click', () => {
+    if (!adminUnlocked || drawTheaterIsOpen()) return;
+    const records = getLastDrawRecords();
+    if (!records.length) return;
+    const count = records.filter((record) => record.ticketNumber !== 'LAST').length;
+    const bonus = records.some((record) => record.ticketNumber === 'LAST') ? '（含最後賞）' : '';
+    if (!confirm(`確定復原 ${records[0].player} 的上一組 ${count} 抽${bonus}？這些籤會重新開放抽取。`)) return;
+    try {
+      if (undoLastDraw()) {
+        renderAll();
+        showBackupStatus(`已復原 ${count} 抽${bonus}。`);
+      }
+    } catch (e) {
+      showBackupStatus(e.message, true);
+    }
+  });
+
+  document.getElementById('downloadBackupBtn').addEventListener('click', () => {
+    if (!adminUnlocked || drawTheaterIsOpen()) return;
+    downloadBackup();
+    showBackupStatus('備份檔已產生，請妥善保留。');
+  });
+
+  const backupInput = document.getElementById('backupFileInput');
+  document.getElementById('importBackupBtn').addEventListener('click', () => {
+    if (adminUnlocked && !drawTheaterIsOpen()) backupInput.click();
+  });
+  backupInput.addEventListener('change', async () => {
+    const file = backupInput.files?.[0];
+    backupInput.value = '';
+    if (!file || !adminUnlocked) return;
+    try {
+      const restored = readBackup(JSON.parse(await file.text()));
+      if (drawTheaterIsOpen()) throw new Error('請先結束目前的開獎演出，再還原備份。');
+      const opened = restored.tickets.filter((ticket) => ticket.opened).length;
+      if (!confirm(`確定還原備份？將以 ${restored.tickets.length} 張籤、${opened} 張已開啟的狀態取代目前資料。建議先匯出現有備份。`)) return;
+      if (!saveState(restored)) throw new Error('無法儲存備份，目前資料未變更。');
+      Object.assign(state, restored);
+      selectedTicketNumbers.clear();
+      lastBatch = [];
+      renderAll();
+      showBackupStatus(`已還原 ${restored.tickets.length} 張籤，包含 ${opened} 張已開啟。`);
+    } catch (e) {
+      showBackupStatus(e instanceof SyntaxError ? 'JSON 檔案格式有誤，未變更目前資料。' : e.message, true);
+    }
+  });
+
   const runDemo = (prizeId, reversal = false) => {
     adminDrawer.classList.add('hidden');
     const p = getPrize(prizeId);
@@ -2016,23 +2216,28 @@ function bindEvents() {
   document.getElementById('demoReversalBtn').addEventListener('click', () => runDemo('SP3', true));
   document.getElementById('demoChiikawaBtn').addEventListener('click', () => runDemo('G'));
 
-  document.getElementById('resetPoolBtn').addEventListener('click', () => {
-    if (!confirm('確定要重置全部空投籤並重新洗籤嗎？（開獎紀錄將會清空）')) return;
+  const resetDraws = (prizes) => {
+    const next = { ...getSavedState(), prizes, tickets: buildFreshTickets(prizes), history: [] };
+    if (!saveState(next)) {
+      showBackupStatus('本機儲存失敗，未重置抽籤。', true);
+      return;
+    }
+    Object.assign(state, next);
     selectedTicketNumbers.clear();
-    state.tickets = buildFreshTickets(state.prizes);
-    state.history = [];
-    saveState();
+    lastBatch = [];
     renderAll();
+    showBackupStatus('已重置抽籤。');
+  };
+  document.getElementById('resetPoolBtn').addEventListener('click', () => {
+    if (!adminUnlocked || drawTheaterIsOpen()) return;
+    if (!confirm('確定要重置全部空投籤並重新洗籤嗎？（開獎紀錄將會清空）')) return;
+    resetDraws(state.prizes);
   });
 
   document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
+    if (!adminUnlocked || drawTheaterIsOpen()) return;
     if (!confirm('確定要恢復預設獎品與全部抽籤嗎？')) return;
-    selectedTicketNumbers.clear();
-    state.prizes = structuredClone(DEFAULT_PRIZES);
-    state.tickets = buildFreshTickets(state.prizes);
-    state.history = [];
-    saveState();
-    renderAll();
+    resetDraws(structuredClone(DEFAULT_PRIZES));
   });
 }
 
