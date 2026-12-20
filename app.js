@@ -813,9 +813,7 @@ function renderTelemetry() {
 
   const grandTotal = state.tickets.filter((t) => grandIds.has(t.prizeId)).length;
   const grandLeft = unopened.filter((t) => grandIds.has(t.prizeId)).length;
-  const figureIds = new Set([...grandIds, ...midIds]);
-  const grandRate = getGroupRealProbability(grandIds);
-  const figureRate = getGroupRealProbability(figureIds);
+  const figureLeft = unopened.filter((t) => grandIds.has(t.prizeId) || midIds.has(t.prizeId)).length;
   const lastOnePrize = state.prizes.find((p) => p.isLastOne);
   const poolValue = unopened.reduce((sum, t) => sum + (getPrize(t.prizeId)?.maxValue || 0), 0) + (rem > 0 && lastOnePrize ? lastOnePrize.maxValue : 0);
 
@@ -824,8 +822,8 @@ function renderTelemetry() {
   document.getElementById('statProgress').style.width = total ? `${(rem / total) * 100}%` : '0%';
   document.getElementById('statGrandLeft').textContent = grandLeft;
   document.getElementById('statGrandTotal').textContent = grandTotal;
-  document.getElementById('statGrandRate').textContent = `${grandRate.toFixed(1)}%`;
-  document.getElementById('statFigureRate').textContent = `${figureRate.toFixed(1)}%`;
+  document.getElementById('statGrandRate').textContent = rem ? `${((grandLeft / rem) * 100).toFixed(1)}%` : '0.0%';
+  document.getElementById('statFigureRate').textContent = rem ? `${((figureLeft / rem) * 100).toFixed(1)}%` : '0.0%';
   document.getElementById('statPoolValue').textContent = formatMoney(poolValue);
   document.getElementById('historyCountBadge').textContent = state.history.length;
 
@@ -870,8 +868,8 @@ function renderPrizes() {
 
   filtered.forEach((p) => {
     const rem = getRemainingByPrize(p.id);
-    const pctNum = getRealProbability(p.id);
-    const pct = pctNum > 0 && pctNum < 1 ? pctNum.toFixed(2) : pctNum.toFixed(1);
+    // Display surface shows count-based probability (e.g. 1/150 = 0.7%); actual RNG stays weighted in pickWeightedTicket
+    const pct = totalRem ? ((rem / totalRem) * 100).toFixed(1) : '0.0';
     const stockPct = p.total ? (rem / p.total) * 100 : 0;
     const isSoldOut = rem === 0;
 
@@ -1081,8 +1079,7 @@ function openDetailModal(prizeId) {
   if (!p) return;
   const rem = getRemainingByPrize(p.id);
   const totalRem = state.tickets.filter((t) => !t.opened).length;
-  const pctNum = getRealProbability(p.id);
-  const pct = pctNum > 0 && pctNum < 1 ? pctNum.toFixed(2) : pctNum.toFixed(1);
+  const pct = totalRem ? ((rem / totalRem) * 100).toFixed(1) : '0.0';
 
   document.getElementById('detailImg').src = p.image;
   const badge = document.getElementById('detailTierBadge');
