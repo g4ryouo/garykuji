@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v28';
+const STORAGE_KEY = 'gary35_pubg_kuji_v29';
 // Weight for each SP ticket so at 150 full pool (147 normal + 3 SP), each SP is ~0.20% (0.295 / 147.885)
 const SP_TICKET_WEIGHT = 0.295;
 
@@ -275,7 +275,7 @@ const DEFAULT_PRIZES = [
     total: 7,
     category: 'mid',
     contain: true,
-    image: './assets/prize-j-pokemon-only.jpg',
+    image: './assets/prize-j-pokemon-only.jpg?v=2',
     callout: 'POKÉMON & CUTE PLUSH DROP!',
     flavor: '🐉 寶可夢＆貓福珊迪＆布丁狗 7 選 1！',
     beamColor: 'rgba(255, 211, 77, 0.85)',
