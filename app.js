@@ -1676,9 +1676,56 @@ function bindEvents() {
     histDrawer.classList.toggle('hidden');
   });
   document.getElementById('closeHistoryBtn').addEventListener('click', () => histDrawer.classList.add('hidden'));
+  const adminPinModal = document.getElementById('adminPinModal');
+  const adminPinInput = document.getElementById('adminPinInput');
+  const adminPinError = document.getElementById('adminPinError');
+  const ADMIN_PASSCODE = '1225';
+  let adminUnlocked = false;
+
+  const openAdminDrawer = () => {
+    histDrawer.classList.add('hidden');
+    adminDrawer.classList.remove('hidden');
+  };
+
+  const closePinModal = () => {
+    adminPinModal?.classList.add('hidden');
+    if (adminPinError) adminPinError.classList.add('hidden');
+    if (adminPinInput) adminPinInput.value = '';
+  };
+
+  const submitAdminPin = () => {
+    if (!adminPinInput) return;
+    if (adminPinInput.value.trim() === ADMIN_PASSCODE) {
+      adminUnlocked = true;
+      closePinModal();
+      openAdminDrawer();
+    } else {
+      adminPinError?.classList.remove('hidden');
+      adminPinInput.value = '';
+      adminPinInput.focus();
+    }
+  };
+
   document.getElementById('adminToggleBtn').addEventListener('click', () => {
     histDrawer.classList.add('hidden');
-    adminDrawer.classList.toggle('hidden');
+    if (!adminDrawer.classList.contains('hidden')) {
+      adminDrawer.classList.add('hidden');
+      return;
+    }
+    if (adminUnlocked) {
+      openAdminDrawer();
+    } else {
+      adminPinError?.classList.add('hidden');
+      adminPinInput.value = '';
+      adminPinModal?.classList.remove('hidden');
+      setTimeout(() => adminPinInput?.focus(), 60);
+    }
+  });
+  document.getElementById('closeAdminPinBtn')?.addEventListener('click', closePinModal);
+  document.getElementById('adminPinBackdrop')?.addEventListener('click', closePinModal);
+  document.getElementById('adminPinSubmitBtn')?.addEventListener('click', submitAdminPin);
+  adminPinInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitAdminPin();
   });
   document.getElementById('closeAdminBtn').addEventListener('click', () => adminDrawer.classList.add('hidden'));
 

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261220s" />
+  <link rel="stylesheet" href="./styles.css?v=20261220t" />
 </head>
 <body>
   <!-- 2026bd.shiuverse.com Matching Tactical Layers -->
@@ -361,6 +361,25 @@
     </div>
   </div>
 
+  <!-- Host Admin Passcode Gate Modal -->
+  <div id="adminPinModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="壽星後台密碼驗證">
+    <div class="modal-backdrop" id="adminPinBackdrop"></div>
+    <div class="pin-card hud-frame">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+      <button id="closeAdminPinBtn" class="close-x" type="button" aria-label="關閉">✕</button>
+      <span class="section-kicker">HOST SECURITY // CLEARANCE REQUIRED</span>
+      <h3>🔒 請輸入壽星後台密碼</h3>
+      <input id="adminPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" enterkeyhint="go" />
+      <p id="adminPinError" class="pin-error hidden">密碼錯誤，請再試一次！</p>
+      <button id="adminPinSubmitBtn" class="draw-btn draw-btn-gold" type="button" style="width:100%;min-height:48px;">
+        <span class="draw-btn-main">解鎖後台</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Prize Detail Lightbox Modal -->
   <div id="detailModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" id="detailBackdrop"></div>
@@ -429,6 +448,6 @@
     <div id="adminPrizeList" class="admin-prize-list"></div>
   </aside>
 
-  <script src="./app.js?v=20261220s"></script>
+  <script src="./app.js?v=20261220t"></script>
 </body>
 </html>
