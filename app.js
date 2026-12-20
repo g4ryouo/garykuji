@@ -3,9 +3,9 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v27';
-// Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
-const SP_TICKET_WEIGHT = 0.297;
+const STORAGE_KEY = 'gary35_pubg_kuji_v28';
+// Weight for each SP ticket so at 150 full pool (147 normal + 3 SP), each SP is ~0.20% (0.295 / 147.885)
+const SP_TICKET_WEIGHT = 0.295;
 
 const CHALLENGERS = [
   // IMBA (1, 3, 4, 5, 10, 11, 12, 15, 18, 20)
@@ -71,6 +71,23 @@ const DEFAULT_PRIZES = [
     flavor: '💎 頂級保養雙盒組！官方牌價 NT$3,240！',
     beamColor: 'rgba(255, 211, 77, 0.9)',
     smokeColor: 'rgba(255, 45, 45, 0.85)'
+  },
+  {
+    id: 'SP3',
+    tier: 'SP-3 賞',
+    name: '《英雄聯盟》Riot 官方 脈衝火焰 伊澤瑞爾 公仔',
+    subtitle: '2013 絕版收藏級｜約 30cm 大尺寸 PVC 能量波底座',
+    description: 'Riot Games 2013 年經典絕版大尺寸官方公仔（約 30cm）！附藍色半透明脈衝能量特效底座，LOL 玩家回憶殺神賞！',
+    maxValue: 2500,
+    valueLabel: '最高預估價值',
+    total: 1,
+    category: 'sp',
+    contain: true,
+    image: './assets/prize-sp-ezreal.jpg',
+    callout: 'WINNER WINNER! PULSEFIRE AIRDROP!!',
+    flavor: '⚡ 該展現真正的技術了！絕版脈衝火焰伊澤瑞爾！',
+    beamColor: 'rgba(77, 141, 255, 0.92)',
+    smokeColor: 'rgba(110, 198, 255, 0.88)'
   },
   {
     id: 'LAST_ONE',
@@ -349,7 +366,7 @@ const DEFAULT_PRIZES = [
     description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
     maxValue: 0,
     hideValue: true,
-    total: 24,
+    total: 23,
     category: 'small',
     wideCard: true,
     contain: false,
@@ -1268,7 +1285,7 @@ function spawnArenaSparkles(category) {
   }
 }
 
-const HIGH_TIER_IDS = new Set(['SP1', 'SP2', 'LAST_ONE', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
+const HIGH_TIER_IDS = new Set(['SP1', 'SP2', 'SP3', 'LAST_ONE', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
 
 function isHighTierPrize(prize) {
   return Boolean(prize && HIGH_TIER_IDS.has(prize.id));
