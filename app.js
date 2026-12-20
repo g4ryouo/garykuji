@@ -551,9 +551,9 @@ const Confetti = (() => {
   window.addEventListener('resize', resize);
   resize();
 
-  function burst(palette, count = 90) {
-    const cx = canvas.width / 2;
-    const cy = canvas.height * 0.44;
+  function burst(palette, count = 90, originX = 0.5, originY = 0.44) {
+    const cx = canvas.width * originX;
+    const cy = canvas.height * originY;
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
       const speed = 4 + Math.random() * 12;
@@ -598,7 +598,14 @@ const Confetti = (() => {
     }
   }
 
-  return { burst };
+  function clear() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    particles = [];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  return { burst, clear };
 })();
 
 /* ---------- Helpers ---------- */
@@ -1646,17 +1653,17 @@ function isHighTierPrize(prize) {
 function getShotColors(prize) {
   if (prize.category === 'sp') return { color: '#ffd34d', glow: '#6ec6ff' };
   if (prize.category === 'grand') return { color: '#f2a900', glow: '#ff6b5e' };
-  if (prize.id === 'G') return { color: '#ff8fb1', glow: '#6ec6ff' };
+  if (prize.category === 'chiikawa') return { color: '#ff8fb1', glow: '#6ec6ff' };
   if (isHighTierPrize(prize)) return { color: '#4d8dff', glow: '#ffd34d' };
   if (prize.category === 'curse') return { color: '#a855f7', glow: '#ff6b5e' };
   return { color: '#ff4d4d', glow: '#f2a900' };
 }
 
-function spawnLightningVolley(color, isSp = false) {
+function spawnLightningVolley(color, isSp = false, token = animToken) {
   const container = document.getElementById('arenaSparkles');
   const positions = isSp ? [22, 34, 44, 50, 56, 66, 78, 50] : [36, 50, 64, 43, 57];
   positions.forEach((lx, i) => {
-    setTimeout(() => {
+    schedule(() => {
       const bolt = document.createElement('div');
       bolt.className = 'lightning-bolt';
       bolt.style.setProperty('--lx', `${lx}%`);
@@ -1664,21 +1671,21 @@ function spawnLightningVolley(color, isSp = false) {
       bolt.style.setProperty('--skew', `${(i % 2 === 0 ? -15 : 15)}deg`);
       container.appendChild(bolt);
       setTimeout(() => bolt.remove(), 420);
-    }, i * 75);
+    }, i * 75, token);
   });
   if (isSp) {
     [0, 180, 360].forEach((delay) => {
-      setTimeout(() => {
+      schedule(() => {
         const ring = document.createElement('div');
         ring.className = 'sp-vortex-ring';
         container.appendChild(ring);
         setTimeout(() => ring.remove(), 980);
-      }, delay);
+      }, delay, token);
     });
   }
 }
 
-function spawnSalvoFlare(prize, index, totalShots) {
+function spawnSalvoFlare(prize, index, totalShots, token = animToken) {
   const seq = document.getElementById('flareSequence');
   const spread = totalShots === 1 ? 50 : 24 + (index / (totalShots - 1)) * 52;
   const { color, glow } = getShotColors(prize);
@@ -1691,14 +1698,14 @@ function spawnSalvoFlare(prize, index, totalShots) {
   shot.innerHTML = '<div class="flare-salvo-head"></div><div class="flare-salvo-tail"></div>';
   seq.appendChild(shot);
 
-  setTimeout(() => {
+  schedule(() => {
     const burst = document.createElement('div');
     burst.className = 'flare-salvo-burst';
     burst.style.setProperty('--tx', `${spread}%`);
     burst.style.setProperty('--shot-color', color);
     seq.appendChild(burst);
     setTimeout(() => { shot.remove(); burst.remove(); }, 800);
-  }, 460);
+  }, 460, token);
 }
 
 function spawnWingChutes(count) {
@@ -1760,11 +1767,29 @@ function renderPopCard(result, playAnim = true) {
   document.getElementById('popFlavor').textContent = p.flavor || '';
 }
 
-function launchAirdropTheater(batch, isDemo = false, reversal = null) {
+function isLastOneResult(result) {
+  return Boolean(result.isLastOne || result.prize.isLastOne);
+}
+
+function chooseRevealModes(batch, requestedModes) {
+  if (Array.isArray(requestedModes) && requestedModes.length === batch.length) return requestedModes;
+  return batch.map((result) => {
+    if (isLastOneResult(result)) return 'normal';
+    if (typeof requestedModes === 'boolean') return requestedModes ? 'reversal' : 'normal';
+    if (isHighTierPrize(result.prize)) return Math.random() < 0.25 ? 'reversal' : 'normal';
+    return Math.random() < 0.12 ? 'fake-alarm' : 'normal';
+  });
+}
+
+function launchAirdropTheater(batch, isDemo = false, requestedModes = null) {
+  if (!batch.length) return;
   clearAnimTimers();
+  Confetti.clear();
   const token = ++animToken;
   const lead = getLeadResult(batch);
-  const leadPrize = lead.prize;
+  const leadIndex = batch.indexOf(lead);
+  const multi = batch.length > 1;
+  const revealModes = chooseRevealModes(batch, requestedModes);
 
   const modal = document.getElementById('airdropModal');
   const arena = document.getElementById('dropArena');
@@ -1783,11 +1808,41 @@ function launchAirdropTheater(batch, isDemo = false, reversal = null) {
   const shock = document.getElementById('arenaShockwave');
   const flash = document.getElementById('arenaFlash');
   const popStage = document.getElementById('prizePopStage');
+  const eventBanner = document.getElementById('arenaEventBanner');
+  const eventHeadline = document.getElementById('arenaEventHeadline');
+  const eventCaption = document.getElementById('arenaEventCaption');
   const multiTray = document.getElementById('multiLootTray');
   const footer = document.getElementById('theaterFooter');
   const skipBtn = document.getElementById('skipAnimBtn');
 
-  // Reset all animation classes cleanly
+  const neutralPrize = { category: 'small', beamColor: 'rgba(244, 241, 230, 0.55)', smokeColor: 'rgba(255, 45, 45, 0.65)' };
+  const initialPrize = multi || revealModes[0] !== 'normal' ? neutralPrize : lead.prize;
+  const shotResults = batch.filter((result) => !isLastOneResult(result));
+  // A LAST ONE preview still needs a single flare.
+  if (!shotResults.length) shotResults.push(batch[0]);
+  const shotCount = shotResults.length;
+  const revealed = new Set();
+  const trayCards = [];
+  let activeIndex = -1;
+  let summaryShown = false;
+  let skipping = false;
+
+  const setPrizeColors = (prize) => {
+    arena.style.setProperty('--beam-color', prize.beamColor || 'rgba(242, 169, 0, 0.85)');
+    arena.style.setProperty('--smoke-color', prize.smokeColor || 'rgba(255, 45, 45, 0.78)');
+  };
+
+  const setArenaMood = (prize) => {
+    arena.classList.remove('reversal-alert', 'fake-alarm-alert', 'overdrive', 'sp-mythic', 'curse-zone', 'cute-zone', 'last-one-celebration', 'shake-light', 'shake-heavy');
+    setPrizeColors(prize);
+    if (isHighTierPrize(prize)) arena.classList.add('overdrive');
+    if (prize.category === 'sp') arena.classList.add('sp-mythic');
+    if (prize.category === 'curse') arena.classList.add('curse-zone');
+    if (prize.category === 'chiikawa') arena.classList.add('cute-zone');
+    if (prize.isLastOne) arena.classList.add('last-one-celebration');
+  };
+
+  // Reset the stage before every new draw or replay.
   modal.classList.remove('hidden');
   arena.className = 'drop-arena';
   gun.className = 'flare-gun-actor';
@@ -1805,106 +1860,266 @@ function launchAirdropTheater(batch, isDemo = false, reversal = null) {
   flash.className = 'arena-flash';
   document.getElementById('arenaSparkles').innerHTML = '';
   popStage.className = 'prize-pop-stage hidden';
+  eventBanner.className = 'arena-event-banner hidden';
+  multiTray.replaceChildren();
   multiTray.classList.add('hidden');
   footer.classList.add('hidden');
   skipBtn.classList.remove('hidden');
+  setPrizeColors(initialPrize);
 
-  const leadIsHigh = isHighTierPrize(leadPrize);
-  const isReversal = reversal ?? (leadIsHigh && !batch.some((result) => result.isLastOne || result.prize.isLastOne) && Math.random() < 0.25);
-  const disguisePrize = { category: 'small', beamColor: 'rgba(244, 241, 230, 0.55)', smokeColor: 'rgba(255, 45, 45, 0.65)' };
-  const actualShots = batch.filter((b) => !b.isLastOne);
-  const shotCount = Math.max(1, actualShots.length);
-
-  const setPrizeColors = (prize) => {
-    arena.style.setProperty('--beam-color', prize.beamColor || 'rgba(242, 169, 0, 0.85)');
-    arena.style.setProperty('--smoke-color', prize.smokeColor || 'rgba(255, 45, 45, 0.78)');
+  const setActiveCard = (index) => {
+    activeIndex = index;
+    trayCards.forEach((card, cardIndex) => {
+      card.classList.toggle('active', cardIndex === index);
+      card.setAttribute('aria-pressed', String(cardIndex === index));
+    });
+    const card = trayCards[index];
+    if (card) {
+      const trayRect = multiTray.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      if (cardRect.right > trayRect.right || cardRect.left < trayRect.left) {
+        multiTray.scrollBy({ left: cardRect.left - trayRect.left - 16, behavior: 'smooth' });
+      }
+    }
   };
-  setPrizeColors(isReversal ? disguisePrize : leadPrize);
 
-  const finishReveal = () => {
-    clearAnimTimers();
-    setPrizeColors(leadPrize);
-    arena.classList.remove('reversal-alert');
-    skipBtn.classList.add('hidden');
+  // Unopened cards only show their sequence number and never leak an upcoming tier.
+  if (multi) {
+    batch.forEach((result, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'loot-mini-card locked';
+      card.disabled = true;
+      card.innerHTML = `
+        <span class="loot-mini-placeholder">?</span>
+        <div class="loot-mini-meta">
+          <div class="loot-mini-tier">${isLastOneResult(result) ? 'BONUS' : '#' + String(index + 1).padStart(2, '0')}</div>
+          <div class="loot-mini-name">等待揭曉</div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        if (!summaryShown) return;
+        setActiveCard(index);
+        setArenaMood(result.prize);
+        renderPopCard(result, true);
+        SoundFX.playReveal(result.prize.category);
+      });
+      trayCards.push(card);
+      multiTray.appendChild(card);
+    });
+    multiTray.classList.remove('hidden');
+  }
+
+  const unlockTrayCard = (index) => {
+    const card = trayCards[index];
+    if (!card || !card.classList.contains('locked')) return;
+    const result = batch[index];
+    const prize = result.prize;
+    card.classList.remove('locked');
+    card.innerHTML = `
+      <img src="${prize.image}" alt="${prize.name}" />
+      <div class="loot-mini-meta">
+        <div class="loot-mini-tier">${isLastOneResult(result) ? 'LAST ONE' : '#' + String(result.ticketNumber).padStart(2, '0')} ・ ${prize.tier}</div>
+        <div class="loot-mini-name">${prize.name}</div>
+        <div class="loot-mini-val">${prize.hideValue ? 'PRICELESS' : 'NT$' + formatMoney(prize.maxValue)}</div>
+      </div>
+    `;
+  };
+
+  const prepareOpenCrate = () => {
     gun.className = 'flare-gun-actor exit';
     rig.className = 'crate-rig landed';
     chute.className = 'parachute-wrap detach';
     lid.className = 'crate-lid lid-fly';
     crate.className = 'crate-box opened-fade';
     beam.className = 'arena-beam active';
-    if (leadIsHigh) arena.classList.add('overdrive');
+    document.querySelectorAll('.flare-salvo-shot, .flare-salvo-burst, .wing-chute').forEach((el) => el.remove());
+  };
 
-    kicker.textContent = `PHASE 04 // CARE PACKAGE OPENED (${batch.length}x)`;
-    title.textContent = leadPrize.callout || '空投開箱完成！';
+  const playPrizeEffects = (result) => {
+    const prize = result.prize;
+    spawnArenaSparkles(prize.category);
+    SoundFX.playReveal(prize.category);
+    if (isHighTierPrize(prize)) {
+      flash.classList.remove('flash-go');
+      void flash.offsetWidth;
+      flash.classList.add('flash-go');
+    }
+    if (isLastOneResult(result)) {
+      spawnLightningVolley('#ffd34d', true, token);
+      Confetti.burst(['#ffd34d', '#ff8fb1', '#6ec6ff', '#ffffff'], 160, 0.2);
+      schedule(() => Confetti.burst(['#ffd34d', '#ffffff', '#6ec6ff'], 150, 0.8), 260, token);
+      schedule(() => Confetti.burst(['#ff8fb1', '#ffd34d', '#ffffff'], 140), 550, token);
+    } else if (prize.category === 'sp') {
+      spawnLightningVolley('#ffd34d', true, token);
+      Confetti.burst(['#ffd34d', '#f2a900', '#6ec6ff', '#ffffff'], 150);
+      schedule(() => Confetti.burst(['#ffd34d', '#6ec6ff', '#ffffff'], 100), 280, token);
+    } else if (prize.category === 'grand') {
+      spawnLightningVolley('#ffd34d', false, token);
+      Confetti.burst(['#f2a900', '#ffd34d', '#ff6b5e', '#ffffff'], 115);
+    } else if (prize.category === 'chiikawa') {
+      Confetti.burst(['#ff8fb1', '#6ec6ff', '#fff3a8', '#ffffff'], prize.id === 'G' ? 120 : 65);
+    } else if (isHighTierPrize(prize)) {
+      spawnLightningVolley('#6ec6ff', false, token);
+      Confetti.burst(['#4d8dff', '#6ec6ff', '#ffd34d', '#ffffff'], 80);
+    } else if (prize.category === 'curse') {
+      spawnLightningVolley('#a855f7', false, token);
+      Confetti.burst(['#a855f7', '#d8b4fe', '#ff6b5e'], 45);
+    }
+  };
 
-    renderPopCard(lead, true);
-    spawnArenaSparkles(leadPrize.category);
-    SoundFX.playReveal(leadPrize.category);
+  const showSignal = (index, mode) => {
+    setArenaMood(neutralPrize);
+    document.getElementById('arenaSparkles').replaceChildren();
+    popStage.classList.add('hidden');
+    const reversal = mode === 'reversal';
+    arena.classList.add(reversal ? 'reversal-alert' : 'fake-alarm-alert', 'shake-heavy');
+    eventBanner.className = `arena-event-banner ${reversal ? 'reversal-signal' : 'fake-signal'}`;
+    eventHeadline.textContent = reversal ? '⚠ 訊號逆轉' : '⚠ 訊號異常';
+    eventCaption.textContent = reversal ? '普通補給箱出現未知高能反應！' : '補給雷達出現干擾，重新判讀中…';
+    kicker.textContent = multi ? `SIGNAL CHECK // ${index + 1} / ${batch.length}` : 'SIGNAL OVERRIDE';
+    title.textContent = eventCaption.textContent;
+    SoundFX.playCrateCharge();
+  };
 
-    // Extra-cool multi-wave confetti for J 賞以上!
-    if (leadPrize.category === 'sp') {
-      Confetti.burst(['#ffd34d', '#f2a900', '#6ec6ff', '#ffffff', '#ff8fb1'], 200);
-      setTimeout(() => Confetti.burst(['#ffd34d', '#6ec6ff', '#ffffff'], 130), 280);
-      setTimeout(() => Confetti.burst(['#ff8fb1', '#ffd34d', '#ffffff'], 90), 560);
-    } else if (leadPrize.category === 'grand') {
-      Confetti.burst(['#f2a900', '#ffd34d', '#ff6b5e', '#ffffff'], 150);
-      setTimeout(() => Confetti.burst(['#ffd34d', '#ffffff', '#f2a900'], 95), 300);
-    } else if (leadPrize.id === 'G') {
-      Confetti.burst(['#ff8fb1', '#6ec6ff', '#ffd34d', '#ffffff'], 130);
-      setTimeout(() => Confetti.burst(['#ff8fb1', '#6ec6ff', '#ffffff'], 80), 280);
-    } else if (leadIsHigh) {
-      // H / I / J 賞 (景品公仔 / 哆啦A夢 / 寶可夢大娃娃)
-      Confetti.burst(['#4d8dff', '#6ec6ff', '#ffd34d', '#ffffff'], 110);
-      setTimeout(() => Confetti.burst(['#ffd34d', '#6ec6ff'], 70), 260);
-    } else if (leadPrize.category === 'chiikawa') {
-      Confetti.burst(['#6ec6ff', '#ff8fb1', '#fff3a8', '#ffffff'], 70);
+  const revealResult = (index, mode = revealModes[index]) => {
+    const result = batch[index];
+    const prize = result.prize;
+    const bonus = isLastOneResult(result);
+    eventBanner.classList.add('hidden');
+    setArenaMood(prize);
+    if (!prize.isLastOne && prize.category !== 'sp') {
+      void arena.offsetWidth;
+      arena.classList.add(isHighTierPrize(prize) ? 'shake-heavy' : 'shake-light');
     }
 
-    // Multi-draw loot tray
-    if (batch.length > 1) {
-      multiTray.innerHTML = '';
-      batch.forEach((res) => {
-        const card = document.createElement('div');
-        card.className = `loot-mini-card ${res === lead ? 'active' : ''}`;
-        card.innerHTML = `
-          <img src="${res.prize.image}" alt="${res.prize.name}" />
-          <div class="loot-mini-meta">
-            <div class="loot-mini-tier">#${String(res.ticketNumber).padStart(2, '0')} ・ ${res.prize.tier}</div>
-            <div class="loot-mini-name">${res.prize.name}</div>
-            <div class="loot-mini-val">最高 NT$${formatMoney(res.prize.maxValue)}</div>
-          </div>
-        `;
-        card.addEventListener('click', () => {
-          multiTray.querySelectorAll('.loot-mini-card').forEach((c) => c.classList.remove('active'));
-          card.classList.add('active');
-          renderPopCard(res, true);
-          SoundFX.playReveal(res.prize.category);
-        });
-        multiTray.appendChild(card);
-      });
-      multiTray.classList.remove('hidden');
+    kicker.textContent = bonus ? 'LAST ONE // BATTLEFIELD CLEARED' : `PHASE 04 // DROP ${String(index + 1).padStart(2, '0')} / ${String(batch.length).padStart(2, '0')}`;
+    if (bonus) {
+      title.textContent = `👑 清台王！${result.player} 獲得 LAST ONE！`;
+    } else if (mode === 'reversal') {
+      title.textContent = `⚡ 逆轉成功！${prize.tier} 高能戰利品！`;
+    } else if (mode === 'fake-alarm') {
+      title.textContent = `📡 干擾解除！${prize.tier} 補給確認！`;
+    } else {
+      const progress = multi ? `第 ${index + 1} 份｜` : '';
+      title.textContent = `${progress}${prize.tier} 空投確認！`;
     }
 
-    // Footer summary
-    const totalVal = batch.reduce((s, r) => s + r.prize.maxValue, 0);
+    renderPopCard(result, true);
+    if (mode === 'reversal') {
+      popStage.classList.add('anim-reversal');
+      document.getElementById('popCallout').textContent = '⚡ RARITY OVERRIDE · 逆轉成功！';
+    }
+    if (bonus) popStage.classList.add('anim-last-one');
+    playPrizeEffects(result);
+    revealed.add(index);
+    unlockTrayCard(index);
+    setActiveCard(index);
+  };
+
+  const finishSummary = () => {
+    if (summaryShown) return;
+    summaryShown = true;
+    eventBanner.classList.add('hidden');
+    skipBtn.classList.add('hidden');
+    if (activeIndex < 0) revealResult(leadIndex, 'normal');
+    // Finish on the top prize, except a LAST ONE winner keeps the stage.
+    const bonusIndex = batch.findIndex(isLastOneResult);
+    const summaryIndex = bonusIndex >= 0 ? bonusIndex : leadIndex;
+    if (activeIndex !== summaryIndex) {
+      const result = batch[summaryIndex];
+      setArenaMood(result.prize);
+      renderPopCard(result, false);
+      if (revealModes[summaryIndex] === 'reversal') {
+        popStage.classList.add('anim-reversal');
+        document.getElementById('popCallout').textContent = '⚡ RARITY OVERRIDE · 逆轉成功！';
+      }
+      setActiveCard(summaryIndex);
+    }
+    popStage.classList.add('summary-highlight');
+    batch.forEach((result, index) => {
+      unlockTrayCard(index);
+      const card = trayCards[index];
+      if (card) {
+        card.disabled = false;
+        card.classList.toggle('best', result === lead);
+      }
+    });
+    setActiveCard(activeIndex);
+    if (isLastOneResult(batch[activeIndex])) {
+      kicker.textContent = 'LAST ONE // BATTLEFIELD CLEARED';
+      title.textContent = `👑 清台王！${batch[activeIndex].player} 獲得 LAST ONE！`;
+    } else {
+      kicker.textContent = `MISSION COMPLETE // ${batch.length} DROPS`;
+      title.textContent = multi ? `空投開箱完成！本次最高 ${lead.prize.tier}` : batch[activeIndex].prize.callout || '空投開箱完成！';
+    }
+    const totalVal = batch.reduce((sum, result) => sum + result.prize.maxValue, 0);
     document.getElementById('revealTotalValue').textContent = `NT$${formatMoney(totalVal)}`;
-    document.getElementById('revealBestBadge').textContent = `最高開出：${leadPrize.tier}（NT$${formatMoney(leadPrize.maxValue)}）`;
-    document.getElementById('drawAgainBtn').classList.toggle('hidden', isDemo || state.tickets.every((t) => t.opened));
+    document.getElementById('revealBestBadge').textContent = `最高開出：${lead.prize.tier}（NT$${formatMoney(lead.prize.maxValue)}）`;
+    document.getElementById('drawAgainBtn').classList.toggle('hidden', isDemo || state.tickets.every((ticket) => ticket.opened));
     footer.classList.remove('hidden');
   };
 
-  skipBtn.onclick = finishReveal;
-  document.getElementById('replayAnimBtn').onclick = () => launchAirdropTheater(batch, isDemo, isReversal);
+  const playSequence = (indices, condensed = false) => {
+    const next = (position) => {
+      if (position >= indices.length) {
+        finishSummary();
+        return;
+      }
+      const index = indices[position];
+      const result = batch[index];
+      const mode = revealModes[index];
+      const showPrize = () => {
+        revealResult(index);
+        const hold = condensed
+          ? (isLastOneResult(result) ? 1150 : 850)
+          : !multi ? (mode === 'normal' ? 0 : 900)
+          : isLastOneResult(result) ? 2000
+          : result.prize.category === 'sp' ? 1700
+          : isHighTierPrize(result.prize) ? 1300 : 1080;
+        schedule(() => next(position + 1), hold, token);
+      };
+      if (mode !== 'normal') {
+        showSignal(index, mode);
+        schedule(showPrize, condensed ? 360 : mode === 'reversal' ? 700 : 520, token);
+      } else {
+        showPrize();
+      }
+    };
+    next(0);
+  };
 
-  // --- STAGE 1: Rapid-Fire Flare Gun Salvo (1x -> 1 shot, 3x -> 3 shots, 5x -> 5 shots!) ---
-  const shotInterval = shotCount >= 5 ? 230 : 270;
+  skipBtn.onclick = () => {
+    if (summaryShown || skipping) return;
+    skipping = true;
+    clearAnimTimers();
+    skipBtn.classList.add('hidden');
+    prepareOpenCrate();
+    // Preserve at least the strongest unrevealed high prize, any planned reversal,
+    // and the LAST ONE celebration; the rest is immediately listed in the summary.
+    const pending = batch.map((_, index) => index).filter((index) => !revealed.has(index));
+    const highest = (indices) => indices.sort((a, b) => batch[b].prize.maxValue - batch[a].prize.maxValue)[0];
+    const highlights = [...new Set([
+      highest(pending.filter((index) => revealModes[index] === 'reversal')),
+      highest(pending.filter((index) => isHighTierPrize(batch[index].prize))),
+      pending.find((index) => isLastOneResult(batch[index]))
+    ].filter((index) => index !== undefined))].sort((a, b) => a - b);
+    if (highlights.length) {
+      playSequence(highlights, true);
+    } else {
+      if (activeIndex < 0) revealResult(leadIndex, 'normal');
+      finishSummary();
+    }
+  };
+  document.getElementById('replayAnimBtn').onclick = () => launchAirdropTheater(batch, isDemo, revealModes);
+
+  // The salvo and parachute phases reveal no hints when several boxes are pending.
+  const shotInterval = shotCount >= 5 ? 180 : 240;
   kicker.textContent = `PHASE 01 // FLARE GUN SALVO (×${shotCount})`;
   title.textContent = shotCount > 1 ? `空投信號槍連開 ${shotCount} 槍！` : '空投信號槍發射！';
   schedule(() => gun.classList.add('aiming'), 50, token);
-
   for (let i = 0; i < shotCount; i++) {
-    const shotPrize = isReversal ? disguisePrize : actualShots[i].prize;
-    const tShot = 260 + i * shotInterval;
+    const shotPrize = multi || revealModes[0] !== 'normal' ? neutralPrize : shotResults[i].prize;
     schedule(() => {
       gun.classList.remove('fired');
       void gun.offsetWidth;
@@ -1912,24 +2127,18 @@ function launchAirdropTheater(batch, isDemo = false, reversal = null) {
       arena.classList.remove('shake-light');
       void arena.offsetWidth;
       arena.classList.add('shake-light');
-      spawnSalvoFlare(shotPrize, i, shotCount);
+      spawnSalvoFlare(shotPrize, i, shotCount, token);
       SoundFX.playFlareLaunch(isHighTierPrize(shotPrize));
-      if (shotCount > 1) {
-        title.textContent = `空投信號槍連發！（${i + 1} / ${shotCount} 槍）`;
-      }
-    }, tShot, token);
+      if (shotCount > 1) title.textContent = `空投信號槍連發！（${i + 1} / ${shotCount} 槍）`;
+    }, 230 + i * shotInterval, token);
   }
 
-  const salvoEnd = 260 + (shotCount - 1) * shotInterval + 480;
-  schedule(() => {
-    gun.classList.add('exit');
-  }, salvoEnd, token);
-
-  // --- STAGE 2: Parachute Drop & Ground Impact ---
-  const dropStart = salvoEnd + 140;
+  const salvoEnd = 230 + (shotCount - 1) * shotInterval + 460;
+  schedule(() => gun.classList.add('exit'), salvoEnd, token);
+  const dropStart = salvoEnd + 100;
   schedule(() => {
     kicker.textContent = `PHASE 02 // INCOMING CARE PACKAGE (×${shotCount})`;
-    title.textContent = shotCount > 1 ? `${shotCount} 座空投箱同步傘降中...` : '空投箱傘降鎖定中...';
+    title.textContent = multi ? `${shotCount} 座空投箱同步傘降中…` : '空投箱傘降鎖定中…';
     arena.classList.remove('shake-light');
     rig.classList.add('descending');
     smoke.classList.add('smoking');
@@ -1946,62 +2155,21 @@ function launchAirdropTheater(batch, isDemo = false, reversal = null) {
     SoundFX.playCrateLand();
   }, landTime, token);
 
-  // --- STAGE 3: Auto-Charge & High-Tier Overdrive Lightning (J 賞以上超酷蓄力!) ---
-  let chargeTime = landTime + 220;
-  if (isReversal) {
-    schedule(() => {
-      kicker.textContent = 'PHASE 03 // AUTO-UNLOCKING CRATE';
-      title.textContent = '普通補給箱解鎖中...';
-      arena.classList.remove('shake-heavy');
-      crate.classList.add('charging');
-      // Keep the true prize hidden until the reversal begins.
-      emblem.textContent = '?';
-      SoundFX.playCrateCharge();
-    }, chargeTime, token);
-    schedule(() => {
-      crate.classList.remove('charging');
-      arena.classList.add('reversal-alert', 'shake-heavy');
-      kicker.textContent = '⚠ SIGNAL OVERRIDE // 訊號異常';
-      title.textContent = '等等！偵測到未知高能反應！';
-      SoundFX.playCrateLand();
-    }, chargeTime + 650, token);
-    chargeTime += 1450;
-  }
+  const chargeTime = landTime + 180;
   schedule(() => {
-    setPrizeColors(leadPrize);
-    arena.classList.remove('reversal-alert');
-    kicker.textContent = isReversal ? '⚡ RARITY OVERRIDE // 逆轉成功！' : leadIsHigh ? 'PHASE 03 // ⚡ HIGH-TIER OVERDRIVE!!' : 'PHASE 03 // AUTO-UNLOCKING CRATE';
-    title.textContent =
-      isReversal ? `補給箱逆轉！！偵測到 ${leadPrize.tier} 高能反應！` :
-      leadPrize.category === 'sp' ? '⚠ 偵測到超稀有 SP 核爆級能量！！' :
-      leadPrize.category === 'grand' ? '🔥 高價值黃金大獎蓄力爆發中！！' :
-      leadIsHigh ? '⚡ 偵測到 J 賞以上高能戰利品反應！！' :
-      '空投箱自動開箱中...';
-    arena.classList.remove('shake-heavy');
-    crate.classList.add('charging', `aura-${leadPrize.category}`);
-    emblem.textContent = leadPrize.id === 'LAST_ONE' ? '👑' : leadPrize.id;
+    setArenaMood(initialPrize);
+    kicker.textContent = 'PHASE 03 // AUTO-UNLOCKING CRATE';
+    title.textContent = multi ? '補給箱已鎖定，準備逐一揭曉！' : '空投箱自動解鎖中…';
+    crate.classList.add('charging', `aura-${initialPrize.category}`);
+    emblem.textContent = '?';
     SoundFX.playCrateCharge();
-
-    if (leadIsHigh) {
-      arena.classList.add('overdrive');
-      if (leadPrize.category === 'sp') arena.classList.add('sp-mythic');
-      spawnLightningVolley(getShotColors(leadPrize).color, leadPrize.category === 'sp');
-    }
   }, chargeTime, token);
 
-  const burstTime = chargeTime + (leadIsHigh ? 680 : 540);
+  const burstTime = chargeTime + 520;
   schedule(() => {
-    crate.classList.remove('charging');
-    lid.classList.add('lid-fly');
-    beam.className = 'arena-beam active';
-    flash.classList.add('flash-go');
-    arena.classList.add(leadIsHigh ? 'shake-heavy' : 'shake-light');
+    prepareOpenCrate();
+    playSequence(batch.map((_, index) => index));
   }, burstTime, token);
-
-  // --- STAGE 4: Tier-Specific Prize Pop-Out ---
-  schedule(() => {
-    finishReveal();
-  }, burstTime + 250, token);
 }
 
 /* ---------- Event Listeners ---------- */
@@ -2040,6 +2208,7 @@ function bindEvents() {
   // Theater modal controls
   const closeTheater = () => {
     clearAnimTimers();
+    Confetti.clear();
     animToken++;
     document.getElementById('airdropModal').classList.add('hidden');
   };

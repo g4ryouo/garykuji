@@ -1707,6 +1707,49 @@ input, textarea, select {
   animation: reversalPulse 0.38s ease-in-out 2 alternate;
 }
 
+.drop-arena.fake-alarm-alert::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ff6b5e;
+  box-shadow: inset 0 0 60px rgba(255, 45, 45, 0.35);
+  pointer-events: none;
+  z-index: 24;
+}
+
+.arena-event-banner {
+  position: absolute;
+  z-index: 22;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 10px;
+  width: min(82%, 540px);
+  padding: 22px 18px;
+  text-align: center;
+  background: rgba(10, 13, 18, 0.94);
+  border: 2px solid #ffd34d;
+  border-radius: 5px;
+  color: #ffd34d;
+  box-shadow: 0 0 40px rgba(242, 169, 0, 0.48);
+  animation: signalBannerIn 0.22s ease-out both;
+}
+
+.arena-event-banner strong {
+  font-family: var(--font-tac);
+  font-size: clamp(26px, 5vw, 48px);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+.arena-event-banner span { color: #fff4d6; font-size: clamp(13px, 2vw, 18px); }
+.arena-event-banner.fake-signal { border-color: #ff6b5e; color: #ff877d; box-shadow: 0 0 36px rgba(255, 45, 45, 0.38); }
+
+@keyframes signalBannerIn {
+  from { transform: translate(-50%, -50%) scale(0.86); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
 @keyframes reversalPulse {
   from { opacity: 0.15; }
   to { opacity: 1; }
@@ -2261,6 +2304,30 @@ input, textarea, select {
   animation: spMythicPulse 0.9s ease-in-out infinite alternate;
 }
 
+.drop-arena.sp-mythic .arena-sky {
+  background: radial-gradient(ellipse at 50% 38%, rgba(255, 211, 77, 0.4), transparent 62%),
+              radial-gradient(ellipse at 50% 85%, rgba(110, 198, 255, 0.24), transparent 60%);
+}
+.drop-arena.curse-zone .arena-sky {
+  background: radial-gradient(ellipse at 50% 40%, rgba(168, 85, 247, 0.48), transparent 65%);
+}
+.drop-arena.cute-zone .arena-sky {
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 143, 177, 0.36), transparent 65%),
+              radial-gradient(ellipse at 50% 75%, rgba(110, 198, 255, 0.28), transparent 62%);
+}
+.prize-pop-stage.anim-curse .pop-sunburst {
+  opacity: 0.65;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.42), transparent 65%);
+}
+.prize-pop-stage.anim-reversal .pop-callout { color: #ffd34d; text-shadow: 0 0 22px #f2a900, 0 0 10px #ffffff; }
+.prize-pop-stage.anim-last-one .pop-callout { color: #fff4c2; text-shadow: 0 0 24px #ffd34d; }
+.prize-pop-stage.summary-highlight .pop-card { border-color: #ffd34d; box-shadow: 0 0 34px rgba(242, 169, 0, 0.3); }
+.drop-arena.last-one-celebration .arena-sky {
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 211, 77, 0.5), transparent 64%),
+              radial-gradient(ellipse at 20% 35%, rgba(255, 143, 177, 0.3), transparent 60%),
+              radial-gradient(ellipse at 80% 35%, rgba(110, 198, 255, 0.3), transparent 60%);
+}
+
 @keyframes spMythicPulse {
   0% { filter: brightness(1) saturate(1.1); }
   100% { filter: brightness(1.14) saturate(1.35); }
@@ -2444,8 +2511,11 @@ input, textarea, select {
   background: rgba(0, 0, 0, 0.55);
   border-top: 1px solid var(--color-hairline);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
   gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .loot-mini-card {
@@ -2457,14 +2527,36 @@ input, textarea, select {
   border: 1px solid var(--color-hairline);
   border-radius: 4px;
   cursor: pointer;
+  min-width: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
   transition: border-color 0.16s ease, transform 0.16s ease;
 }
 
-.loot-mini-card:hover,
+.loot-mini-card:not(:disabled):hover,
 .loot-mini-card.active {
   border-color: var(--color-pubg-light);
   transform: translateY(-2px);
   background: rgba(242, 169, 0, 0.12);
+}
+
+.loot-mini-card:disabled { cursor: default; }
+.loot-mini-card.locked { opacity: 0.68; border-style: dashed; }
+.loot-mini-card.locked .loot-mini-tier, .loot-mini-card.locked .loot-mini-name { color: var(--color-muted); }
+.loot-mini-card.best { box-shadow: inset 0 -2px 0 #ffd34d; }
+
+.loot-mini-placeholder {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid rgba(242, 169, 0, 0.35);
+  border-radius: 3px;
+  background: rgba(242, 169, 0, 0.1);
+  color: #ffd34d;
+  font: 700 23px var(--font-tac);
 }
 
 .loot-mini-card img {
