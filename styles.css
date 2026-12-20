@@ -1086,7 +1086,7 @@ input, textarea, select {
 .prize-supply-grid .prize-card.span-2 { grid-column: span 2; }
 .prize-supply-grid .prize-card.prize-card-wide { grid-column: 1 / -1; }
 
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .prize-supply-grid {
     grid-template-columns: repeat(2, 1fr);
   }
