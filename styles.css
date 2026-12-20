@@ -2843,8 +2843,8 @@ input, textarea, select {
   }
 }
 
-/* iPad mini Portrait (744x1133) & Tablet */
-@media (max-width: 900px) {
+/* Mobile-only stacking (<640px) so iPad mini (744px+ portrait / 1133px landscape) uses the full desktop layout! */
+@media (max-width: 640px) {
   .top-hud {
     padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
     gap: 10px;
