@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v25';
+const STORAGE_KEY = 'gary35_pubg_kuji_v26';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -139,6 +139,22 @@ const DEFAULT_PRIZES = [
     smokeColor: 'rgba(242, 169, 0, 0.8)'
   },
   {
+    id: 'REM',
+    tier: '特別賞',
+    name: '一番賞 Re:從零開始 A 賞 雷姆 公仔',
+    subtitle: 'I will remember this day.｜坐姿抱迷你拉姆娃娃造型',
+    description: '日版一番賞《Re:從零開始的異世界生活 -I will remember this day.-》A 賞大尺寸雷姆公仔！穿著蕾絲睡衣抱著迷你拉姆娃娃，日本行情約 ¥3,800～¥6,000！',
+    maxValue: 1400,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-rem-a.jpg',
+    callout: 'HIGH-VALUE CARE PACKAGE!!',
+    flavor: '💙 雷姆教徒暴動！抱回家！',
+    beamColor: 'rgba(110, 198, 255, 0.9)',
+    smokeColor: 'rgba(242, 169, 0, 0.8)'
+  },
+  {
     id: 'D',
     tier: 'D 賞',
     name: '一番賞 JOJO《THE★JOJO WORLD》A 賞 喬納森・喬斯達 公仔',
@@ -251,19 +267,21 @@ const DEFAULT_PRIZES = [
   {
     id: 'J',
     tier: 'J 賞',
-    name: '寶可夢人氣景品大娃娃自選（共 5 隻）',
-    subtitle: '快龍／皮丘／新葉喵／布撥／甜冷美后（日版景品大娃娃）',
-    description: '超人氣寶可夢日版景品大娃娃大軍！包含快龍、皮丘、新葉喵、布撥、甜冷美后共 5 隻，先抽先挑！',
-    maxValue: 600,
-    total: 5,
+    name: '寶可夢・貓福珊迪鯊魚・布丁狗 娃娃自選（共 7 隻）',
+    subtitle: '快龍／皮丘／新葉喵／布撥／甜冷美后 ＋ 貓福珊迪 12吋鯊魚貓 ＋ 布丁狗毛絨',
+    description: '超人氣娃娃大軍！含寶可夢景品大娃娃 5 隻、7-11 限定貓福珊迪 12 吋鯊魚貓絨毛玩偶（轉售最高約 NT$999）與三麗鷗布丁狗毛絨娃娃，共 7 隻先抽先挑！',
+    maxValue: 999,
+    total: 7,
     category: 'mid',
     contain: true,
     image: './assets/prize-j-pokemon-only.jpg',
-    callout: 'POKÉMON BIG PLUSH DROP!',
-    flavor: '🐉 收服寶可夢！5 隻人氣大娃娃任你挑！',
+    callout: 'POKÉMON & CUTE PLUSH DROP!',
+    flavor: '🐉 寶可夢＆貓福珊迪＆布丁狗 7 選 1！',
     beamColor: 'rgba(255, 211, 77, 0.85)',
     smokeColor: 'rgba(77, 141, 255, 0.78)',
     gallery: [
+      { label: '貓福珊迪 鯊魚貓', value: 999, image: './assets/prize-plush-mofusand.jpg' },
+      { label: '布丁狗 毛絨娃娃', value: 600, image: './assets/prize-plush-pompom.jpg' },
       { label: '寶可夢 快龍', value: 600, image: './assets/poke-dragonite.png' },
       { label: '寶可夢 皮丘', value: 480, image: './assets/poke-pichu.png' },
       { label: '寶可夢 新葉喵', value: 480, image: './assets/poke-sprigatito.png' },
@@ -347,7 +365,7 @@ const DEFAULT_PRIZES = [
     description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
     maxValue: 0,
     hideValue: true,
-    total: 26,
+    total: 23,
     category: 'small',
     wideCard: true,
     contain: false,
@@ -1266,7 +1284,7 @@ function spawnArenaSparkles(category) {
   }
 }
 
-const HIGH_TIER_IDS = new Set(['SP1', 'SP2', 'LAST_ONE', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
+const HIGH_TIER_IDS = new Set(['SP1', 'SP2', 'LAST_ONE', 'A', 'B', 'C', 'REM', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
 
 function isHighTierPrize(prize) {
   return Boolean(prize && HIGH_TIER_IDS.has(prize.id));
