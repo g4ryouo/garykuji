@@ -3,9 +3,9 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v18';
-// Weight for each SP ticket so at 121 full pool (119 normal + 2 SP), each SP is exactly 0.20% (0.239 / 119.478)
-const SP_TICKET_WEIGHT = 0.239;
+const STORAGE_KEY = 'gary35_pubg_kuji_v19';
+// Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
+const SP_TICKET_WEIGHT = 0.297;
 
 const CHALLENGERS = [
   // IMBA (1, 3, 4, 5, 10, 11, 12, 15, 18, 20)
@@ -317,6 +317,24 @@ const DEFAULT_PRIZES = [
     flavor: '🟣 康是美咒術加持！小垃圾也是愛 😂',
     beamColor: 'rgba(168, 85, 247, 0.82)',
     smokeColor: 'rgba(168, 85, 247, 0.72)'
+  },
+  {
+    id: 'N',
+    tier: 'N 賞',
+    name: 'PUBG 絕地求生 壽星私藏戰術周邊',
+    subtitle: '三級頭・平底鍋・空投戰術精神加持｜現場限定 PUBG 神秘周邊',
+    description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
+    maxValue: 0,
+    customValueText: '無價',
+    total: 29,
+    category: 'small',
+    wideCard: true,
+    contain: false,
+    image: './assets/prize-n-pubg.svg',
+    callout: 'WINNER WINNER! PRICELESS PUBG LOOT!',
+    flavor: '🍳 大吉大利！無價的 PUBG 戰術周邊 GET 😂',
+    beamColor: 'rgba(242, 169, 0, 0.72)',
+    smokeColor: 'rgba(242, 169, 0, 0.65)'
   }
 ];
 
@@ -515,6 +533,11 @@ function shuffle(arr) {
 
 function formatMoney(n) {
   return Number(n || 0).toLocaleString('zh-TW');
+}
+
+function formatPrizeValue(prize, prefix = '最高預估') {
+  if (prize?.customValueText) return `${prefix}：${prize.customValueText}`;
+  return `${prefix} NT$${formatMoney(prize?.maxValue || 0)}`;
 }
 
 function getPrize(id) {
@@ -874,12 +897,12 @@ function renderPrizes() {
       (p.category === 'small' || p.category === 'curse') ? 'tier-card-small' : '';
 
     const card = document.createElement('article');
-    card.className = `prize-card ${cardClass} ${isSoldOut ? 'sold-out' : ''}`;
+    card.className = `prize-card ${cardClass} ${p.wideCard ? 'prize-card-wide' : ''} ${isSoldOut ? 'sold-out' : ''}`;
     card.innerHTML = `
       <div class="prize-thumb ${p.contain ? 'contain-img' : ''}">
         <img src="${p.image}" alt="${p.name}" loading="lazy" />
         <span class="tier-badge ${getTierBadgeClass(p.category)}">${p.tier}</span>
-        <span class="value-float">最高預估 NT$${formatMoney(p.maxValue)}</span>
+        <span class="value-float">${formatPrizeValue(p, '最高預估')}</span>
         ${isSoldOut ? '<div class="claimed-stamp">CLAIMED</div>' : ''}
       </div>
       <div class="prize-info">
@@ -893,7 +916,7 @@ function renderPrizes() {
       </div>
     `;
     card.addEventListener('click', () => openDetailModal(p.id));
-    if (supplyGrid && ['J', 'K', 'L', 'M'].includes(p.id)) {
+    if (supplyGrid && ['J', 'K', 'L', 'M', 'N'].includes(p.id)) {
       supplyGrid.appendChild(card);
     } else {
       grid.appendChild(card);
@@ -1044,7 +1067,7 @@ function openDetailModal(prizeId) {
   const badge = document.getElementById('detailTierBadge');
   badge.textContent = p.tier;
   badge.className = `tier-badge ${getTierBadgeClass(p.category)}`;
-  document.getElementById('detailValue').textContent = `最高預估價值 NT$${formatMoney(p.maxValue)}`;
+  document.getElementById('detailValue').textContent = formatPrizeValue(p, p.valueLabel || '最高預估價值');
   document.getElementById('detailStock').textContent = `剩餘 ${rem} / ${p.total}`;
   document.getElementById('detailName').textContent = p.name;
   document.getElementById('detailSub').textContent = p.subtitle;
@@ -1076,7 +1099,7 @@ function openDetailModal(prizeId) {
 }
 
 /* ---------- Core Draw Execution ---------- */
-const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'L', 'M']);
+const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'L', 'M', 'N']);
 
 function executeDraw(count, explicitNumbers = null, options = {}) {
   const { freeCap = false } = options;
@@ -1320,7 +1343,7 @@ function renderPopCard(result, playAnim = true) {
     result.isDemo ? 'DEMO PREVIEW // 預覽動畫' : `AIRDROP #${String(result.ticketNumber).padStart(2, '0')} // ${result.player}`;
   document.getElementById('popName').textContent = p.name;
   document.getElementById('popSubtitle').textContent = p.subtitle;
-  document.getElementById('popValue').textContent = `最高預估價值 NT$${formatMoney(p.maxValue)}`;
+  document.getElementById('popValue').textContent = formatPrizeValue(p, p.valueLabel || '最高預估價值');
   document.getElementById('popFlavor').textContent = p.flavor || '';
 }
 

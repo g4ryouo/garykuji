@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261220d" />
+  <link rel="stylesheet" href="./styles.css?v=20261220e" />
 </head>
 <body>
   <!-- 2026bd.shiuverse.com Matching Tactical Layers -->
@@ -70,20 +70,20 @@
             <div class="mission-tag">AIRDROP // 生日趴專屬空投補給行動</div>
             <h2>擊發信號槍，召喚你的<span class="accent-gold">專屬空投一番賞</span></h2>
             <p class="hero-desc">
-              全戰區共 <b>121 抽</b>（實物庫存全開，另加碼 <b>LAST ONE 最後賞</b>）！每一發都將發射空投信號槍、傘降空投箱並自動爆箱——搶下 <b>壽屋 1/7 黑魔導女孩</b>、<b>京城之霜美肌組</b>、<b>JOJO / 城之內黏土人 / 排球 / 奇犽</b>，抽完最後一抽直接免費抱走右上角 <b>超大小八娃娃</b>！
+              全戰區共 <b>150 抽</b>（實物庫存全開，另加碼 <b>LAST ONE 最後賞</b>）！每一發都將發射空投信號槍、傘降空投箱並自動爆箱——搶下 <b>壽屋 1/7 黑魔導女孩</b>、<b>京城之霜美肌組</b>、<b>JOJO / 城之內黏土人 / 排球 / 奇犽</b>，抽完最後一抽直接免費抱走右上角 <b>超大小八娃娃</b>！
             </p>
           </div>
 
           <div class="telemetry-grid telemetry-4col">
             <div class="tele-card">
               <span class="tele-label">剩餘空投數</span>
-              <div class="tele-value"><span id="statRemaining">121</span><small> / <span id="statTotal">121</span></small></div>
+              <div class="tele-value"><span id="statRemaining">150</span><small> / <span id="statTotal">150</span></small></div>
               <div class="tele-bar"><div id="statProgress" class="tele-bar-fill" style="width: 100%"></div></div>
             </div>
             <div class="tele-card tele-card-gold">
               <span class="tele-label">SP ＆ A～F 頂級大獎</span>
               <div class="tele-value"><span id="statGrandLeft">8</span><small> / <span id="statGrandTotal">8</span></small></div>
-              <div id="spStatusTag" class="tele-sub">👑 最後賞：距清台 121 抽</div>
+              <div id="spStatusTag" class="tele-sub">👑 最後賞：距清台 150 抽</div>
             </div>
             <div class="tele-card">
               <span class="tele-label">即時大獎開出率</span>
@@ -109,7 +109,7 @@
             <h3>超 BIG 小八娃娃（要拍囉—！！！）</h3>
             <div class="lastone-pills">
               <span class="value-chip">最高預估 NT$3,200</span>
-              <span id="lastOneCountdownPill" class="lastone-cd-pill">距清台 121 抽</span>
+              <span id="lastOneCountdownPill" class="lastone-cd-pill">距清台 150 抽</span>
             </div>
           </div>
         </aside>
@@ -148,7 +148,7 @@
           </button>
           <button id="toggleBoardBtn" class="draw-btn draw-btn-outline" type="button">
             <span class="draw-btn-tag">COORDINATE PICK</span>
-            <span class="draw-btn-main">🎯 121 號座標手選</span>
+            <span class="draw-btn-main">🎯 150 號座標手選</span>
           </button>
         </div>
       </div>
@@ -162,8 +162,8 @@
       <span class="hud-corner br"></span>
       <div class="section-header">
         <div>
-          <span class="section-kicker">DROP ZONE MATRIX // 121 COORDINATES</span>
-          <h3>121 號空投座標牆 <small>點選想要的編號，指定該座標召喚空投箱！</small></h3>
+          <span class="section-kicker">DROP ZONE MATRIX // 150 COORDINATES</span>
+          <h3>150 號空投座標牆 <small>點選想要的編號，指定該座標召喚空投箱！</small></h3>
         </div>
         <div class="wall-controls">
           <span class="selected-counter">已鎖定 <b id="selectedCount">0</b> 個座標</span>
@@ -185,7 +185,7 @@
           <button class="pill active" data-filter="all" type="button">全部補給</button>
           <button class="pill" data-filter="grand" type="button">SP ＆ A～F 大獎</button>
           <button class="pill" data-filter="mid" type="button">G～K 聯名・景品・娃娃</button>
-          <button class="pill" data-filter="small" type="button">L～M 補給小獎</button>
+          <button class="pill" data-filter="small" type="button">L～N 補給＆PUBG周邊</button>
         </div>
       </div>
 
@@ -418,7 +418,7 @@
       <button id="demoSpBtn" class="mini-btn mini-btn-gold" type="button">👑 試放最後賞小八動畫</button>
       <button id="demoGrandBtn" class="mini-btn" type="button">✨ 試放 SP-1 黑魔導女孩</button>
       <button id="demoChiikawaBtn" class="mini-btn" type="button">💙 試放 G 賞三麗鷗吉伊</button>
-      <button id="resetPoolBtn" class="mini-btn mini-btn-danger" type="button">🔄 重置全部 121 抽並重新洗籤</button>
+      <button id="resetPoolBtn" class="mini-btn mini-btn-danger" type="button">🔄 重置全部 150 抽並重新洗籤</button>
       <button id="restoreDefaultBtn" class="mini-btn" type="button">恢復預設獎品</button>
     </div>
 
@@ -429,6 +429,6 @@
     <div id="adminPrizeList" class="admin-prize-list"></div>
   </aside>
 
-  <script src="./app.js?v=20261220d"></script>
+  <script src="./app.js?v=20261220e"></script>
 </body>
 </html>

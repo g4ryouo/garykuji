@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11161c"/>
+      <stop offset="50%" stop-color="#1a1f16"/>
+      <stop offset="100%" stop-color="#0b0d0f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2a900"/>
+      <stop offset="100%" stop-color="#ffd34d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="320" fill="url(#bg)"/>
+  <!-- Subtle Radar Grid -->
+  <g stroke="#f2a900" stroke-opacity="0.12" stroke-width="1">
+    <path d="M0 64 H800 M0 128 H800 M0 192 H800 M0 256 H800 M100 0 V320 M200 0 V320 M300 0 V320 M400 0 V320 M500 0 V320 M600 0 V320 M700 0 V320"/>
+  </g>
+  <!-- Glow -->
+  <circle cx="400" cy="160" r="135" fill="#f2a900" opacity="0.12"/>
+  <circle cx="400" cy="160" r="110" fill="none" stroke="#f2a900" stroke-width="2" stroke-dasharray="10 8" opacity="0.5"/>
+  <!-- Iconic PUBG Level 3 Helmet Silhouette -->
+  <g transform="translate(310, 58)">
+    <path d="M90 12 C34 12, 12 52, 12 104 L12 150 C12 174, 38 192, 90 192 C142 192, 168 174, 168 150 L168 104 C168 52, 146 12, 90 12 Z" fill="#1e242b" stroke="url(#gold)" stroke-width="5"/>
+    <!-- Visor Shield -->
+    <path d="M26 78 L154 78 L148 164 C146 178, 124 186, 90 186 C56 186, 34 178, 32 164 Z" fill="#11161c" stroke="#ffd34d" stroke-width="3.5"/>
+    <!-- Eye Slit -->
+    <rect x="44" y="102" width="92" height="18" rx="4" fill="url(#gold)"/>
+    <rect x="52" y="107" width="76" height="8" rx="2" fill="#0b0d0f"/>
+    <!-- Bolts -->
+    <circle cx="38" cy="90" r="4" fill="#ffd34d"/>
+    <circle cx="142" cy="90" r="4" fill="#ffd34d"/>
+    <circle cx="38" cy="156" r="4" fill="#ffd34d"/>
+    <circle cx="142" cy="156" r="4" fill="#ffd34d"/>
+  </g>
+  <!-- Left: Frying Pan Icon -->
+  <g transform="translate(120, 108) rotate(-28 50 50)">
+    <circle cx="52" cy="48" r="42" fill="#181c22" stroke="#f2a900" stroke-width="4"/>
+    <circle cx="52" cy="48" r="30" fill="#0f1216" stroke="#f2a900" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="44" y="88" width="16" height="58" rx="6" fill="#2a3038" stroke="#f2a900" stroke-width="3"/>
+  </g>
+  <!-- Right: Care Package Crate Icon -->
+  <g transform="translate(570, 106)">
+    <rect x="0" y="0" width="96" height="22" rx="3" fill="#dc2626" stroke="#f2a900" stroke-width="3"/>
+    <rect x="0" y="22" width="96" height="72" rx="3" fill="#991b1b" stroke="#f2a900" stroke-width="3"/>
+    <polygon points="0,22 24,22 0,46" fill="#1d4ed8"/>
+    <polygon points="96,22 72,22 96,46" fill="#1d4ed8"/>
+    <circle cx="48" cy="58" r="16" fill="#0b0d0f" stroke="#ffd34d" stroke-width="2.5"/>
+    <text x="48" y="64" text-anchor="middle" fill="#ffd34d" font-family="Arial Black, sans-serif" font-size="16" font-weight="900">N</text>
+  </g>
+  <!-- Bottom Tagline -->
+  <text x="400" y="290" text-anchor="middle" fill="#ffd34d" font-family="Oswald, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="5">PUBG TACTICAL LOOT // PRICELESS</text>
+</svg>

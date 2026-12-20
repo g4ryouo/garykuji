@@ -1054,6 +1054,28 @@ input, textarea, select {
   gap: 16px;
 }
 
+.prize-card.prize-card-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  border-left-color: var(--color-pubg);
+}
+
+.prize-card.prize-card-wide .prize-thumb {
+  width: 320px;
+  aspect-ratio: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 700px) {
+  .prize-card.prize-card-wide {
+    flex-direction: column;
+  }
+  .prize-card.prize-card-wide .prize-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+  }
+}
+
 .tier-lastone {
   background: linear-gradient(135deg, #6ec6ff, #ffd34d, #ff8fb1);
   color: #090b0d;
