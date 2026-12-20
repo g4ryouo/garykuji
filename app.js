@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v24';
+const STORAGE_KEY = 'gary35_pubg_kuji_v25';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -209,16 +209,16 @@ const DEFAULT_PRIZES = [
   {
     id: 'H',
     tier: 'H 賞',
-    name: '日版人氣景品公仔自選（共 10 隻）',
+    name: '日版人氣景品公仔自選（共 11 隻）',
     subtitle: 'Grandista 爆豪／宿儺／轟焦凍 Ⅱ×2／善逸火雷神×2／渡我／神速奇犽／降谷零／黑暗大法師',
-    description: '全部都是日版大盒人氣景品公仔（共 10 隻）！點下方圖鑑可瀏覽全款式，先抽先挑帶回家！',
+    description: '全部都是日版大盒人氣景品公仔（共 11 隻，含 TAITO 黑暗大法師集線公仔）！點下方圖鑑可瀏覽全款式，先抽先挑帶回家！',
     maxValue: 750,
-    total: 10,
+    total: 11,
     category: 'mid',
     contain: true,
     image: './assets/prize-h-figures-mix.jpg?v=2',
     callout: 'BLUE ZONE FIGURE DROP!!',
-    flavor: '⚡ 10 隻日版人氣景品公仔任你挑！',
+    flavor: '⚡ 11 隻日版人氣景品公仔任你挑！',
     beamColor: 'rgba(77, 141, 255, 0.88)',
     smokeColor: 'rgba(77, 141, 255, 0.8)',
     gallery: [
@@ -228,7 +228,8 @@ const DEFAULT_PRIZES = [
       { label: '我妻善逸 火雷神', value: 660, image: './assets/prize-g-zenitsu.jpg' },
       { label: '渡我 Noir Edge', value: 600, image: './assets/prize-e-toga.jpg' },
       { label: '奇犽 神速', value: 600, image: './assets/prize-e-killua-godspeed.jpg' },
-      { label: '柯南 降谷零', value: 550, image: './assets/prize-e-furuya.webp' }
+      { label: '柯南 降谷零', value: 550, image: './assets/prize-e-furuya.webp' },
+      { label: '黑暗大法師', value: 480, image: './assets/prize-h-exodia.jpg' }
     ]
   },
   {
@@ -346,7 +347,7 @@ const DEFAULT_PRIZES = [
     description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
     maxValue: 0,
     hideValue: true,
-    total: 27,
+    total: 26,
     category: 'small',
     wideCard: true,
     contain: false,
