@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v26';
+const STORAGE_KEY = 'gary35_pubg_kuji_v27';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -136,22 +136,6 @@ const DEFAULT_PRIZES = [
     callout: 'HIGH-VALUE CARE PACKAGE!!',
     flavor: '⚡ 你的下一句話是「我抽到大獎了！」',
     beamColor: 'rgba(242, 169, 0, 0.88)',
-    smokeColor: 'rgba(242, 169, 0, 0.8)'
-  },
-  {
-    id: 'REM',
-    tier: '特別賞',
-    name: '一番賞 Re:從零開始 A 賞 雷姆 公仔',
-    subtitle: 'I will remember this day.｜坐姿抱迷你拉姆娃娃造型',
-    description: '日版一番賞《Re:從零開始的異世界生活 -I will remember this day.-》A 賞大尺寸雷姆公仔！穿著蕾絲睡衣抱著迷你拉姆娃娃，日本行情約 ¥3,800～¥6,000！',
-    maxValue: 1400,
-    total: 1,
-    category: 'grand',
-    contain: true,
-    image: './assets/prize-rem-a.jpg',
-    callout: 'HIGH-VALUE CARE PACKAGE!!',
-    flavor: '💙 雷姆教徒暴動！抱回家！',
-    beamColor: 'rgba(110, 198, 255, 0.9)',
     smokeColor: 'rgba(242, 169, 0, 0.8)'
   },
   {
@@ -365,7 +349,7 @@ const DEFAULT_PRIZES = [
     description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
     maxValue: 0,
     hideValue: true,
-    total: 23,
+    total: 24,
     category: 'small',
     wideCard: true,
     contain: false,
@@ -1284,7 +1268,7 @@ function spawnArenaSparkles(category) {
   }
 }
 
-const HIGH_TIER_IDS = new Set(['SP1', 'SP2', 'LAST_ONE', 'A', 'B', 'C', 'REM', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
+const HIGH_TIER_IDS = new Set(['SP1', 'SP2', 'LAST_ONE', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
 
 function isHighTierPrize(prize) {
   return Boolean(prize && HIGH_TIER_IDS.has(prize.id));
