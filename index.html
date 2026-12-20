@@ -118,8 +118,13 @@
       <!-- Flare Gun Launch Controls (No Pricing!) -->
       <div class="command-dock">
         <div class="challenger-box">
-          <label for="playerNameInput">PLAYER TAG // 挑戰者代號</label>
-          <input id="playerNameInput" type="text" maxlength="20" autocapitalize="none" autocorrect="off" enterkeyhint="done" placeholder="輸入名字（選填，如：阿明）" />
+          <div class="challenger-label-row">
+            <label for="playerNameInput">PLAYER TAG // 挑戰者代號</label>
+            <span id="playerDrawCountBadge" class="player-count-badge hidden">已抽 0 次</span>
+          </div>
+          <select id="playerNameInput" class="challenger-select" aria-label="選擇挑戰者">
+            <option value="">— 請選擇挑戰者（共 23 位）—</option>
+          </select>
         </div>
 
         <div class="draw-buttons">

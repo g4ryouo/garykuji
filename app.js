@@ -7,6 +7,32 @@ const STORAGE_KEY = 'gary35_pubg_kuji_v18';
 // Weight for each SP ticket so at 121 full pool (119 normal + 2 SP), each SP is exactly 0.20% (0.239 / 119.478)
 const SP_TICKET_WEIGHT = 0.239;
 
+const CHALLENGERS = [
+  'Mathew（梁廷達）',
+  'ZOD（張博誠）',
+  'Andy（Andy Tsai）',
+  'Anne（宋安妮）',
+  'Hayes（蔡宇軒）',
+  '宏彬',
+  'KaiKai（許庭愷）',
+  '承儒（吳承儒）',
+  '👑 旭寶（陳冠旭・壽星）',
+  'Connie（邱郁庭）',
+  'Mike',
+  'Koning',
+  '二哈（吳政霆）',
+  '烏龍（莊子鈞）',
+  'Nicky（Nicky Pacl）',
+  '小恩',
+  '凱爾',
+  'Emily',
+  '尚尚',
+  'Cindy（柳昕逸）',
+  '濱濱（周澗濱）',
+  'Lyla（楊雅琍）',
+  'Danny'
+];
+
 const DEFAULT_PRIZES = [
   {
     id: 'SP1',
@@ -617,6 +643,34 @@ function initEmbers() {
   }
 }
 
+function initChallengerSelect() {
+  const sel = document.getElementById('playerNameInput');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— 請選擇挑戰者（共 23 位）—</option>';
+  CHALLENGERS.forEach((name, idx) => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = `${String(idx + 1).padStart(2, '0')}. ${name}`;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', updatePlayerDrawBadge);
+}
+
+function updatePlayerDrawBadge() {
+  const sel = document.getElementById('playerNameInput');
+  const badge = document.getElementById('playerDrawCountBadge');
+  if (!sel || !badge) return;
+  const name = sel.value;
+  if (!name) {
+    badge.classList.add('hidden');
+    return;
+  }
+  const draws = state.history.filter((h) => h.ticketNumber !== 'LAST' && (h.player === name || h.player === `${name}（活動免費抽）`));
+  const freeDraws = draws.filter((h) => h.player.includes('活動免費抽')).length;
+  badge.textContent = freeDraws > 0 ? `已抽 ${draws.length} 次（含免費 ${freeDraws}）` : `已抽 ${draws.length} 次`;
+  badge.classList.remove('hidden');
+}
+
 /* ---------- Render All UI ---------- */
 function renderAll() {
   renderTelemetry();
@@ -625,6 +679,7 @@ function renderAll() {
   renderHistory();
   renderAdmin();
   updateSoundButton();
+  updatePlayerDrawBadge();
 }
 
 function renderTelemetry() {
@@ -1427,5 +1482,6 @@ function bindEvents() {
 window.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true, passive: true });
 loadState();
 initEmbers();
+initChallengerSelect();
 bindEvents();
 renderAll();

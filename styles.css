@@ -549,8 +549,15 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 220px;
-  flex: 0 1 260px;
+  min-width: 240px;
+  flex: 0 1 285px;
+}
+
+.challenger-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .challenger-box label {
@@ -560,21 +567,45 @@ input, textarea, select {
   color: var(--color-pubg-light);
 }
 
-.challenger-box input {
-  padding: 11px 14px;
-  background: rgba(16, 21, 26, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.player-count-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(242, 169, 0, 0.18);
+  border: 1px solid rgba(242, 169, 0, 0.5);
+  color: var(--color-pubg-light);
+}
+
+.challenger-select {
+  min-height: 48px;
+  padding: 10px 34px 10px 14px;
+  background-color: rgba(16, 21, 26, 0.94);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffd34d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(242, 169, 0, 0.45);
   border-radius: 4px;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
   font-family: var(--font-body);
   outline: none;
+  cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.challenger-box input:focus {
-  border-color: var(--color-pubg);
-  box-shadow: 0 0 0 3px rgba(242, 169, 0, 0.2);
+.challenger-select:focus {
+  border-color: var(--color-pubg-light);
+  box-shadow: 0 0 0 3px rgba(242, 169, 0, 0.22);
+}
+
+.challenger-select option {
+  background: #10151a;
+  color: #f4f1e6;
 }
 
 .draw-buttons {
