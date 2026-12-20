@@ -1653,7 +1653,7 @@ function isHighTierPrize(prize) {
 function getShotColors(prize) {
   if (prize.category === 'sp') return { color: '#ffd34d', glow: '#6ec6ff' };
   if (prize.category === 'grand') return { color: '#f2a900', glow: '#ff6b5e' };
-  if (prize.category === 'chiikawa') return { color: '#ff8fb1', glow: '#6ec6ff' };
+  if (prize.id === 'G') return { color: '#ff8fb1', glow: '#6ec6ff' };
   if (isHighTierPrize(prize)) return { color: '#4d8dff', glow: '#ffd34d' };
   if (prize.category === 'curse') return { color: '#a855f7', glow: '#ff6b5e' };
   return { color: '#ff4d4d', glow: '#f2a900' };
@@ -2113,13 +2113,15 @@ function launchAirdropTheater(batch, isDemo = false, requestedModes = null) {
   };
   document.getElementById('replayAnimBtn').onclick = () => launchAirdropTheater(batch, isDemo, revealModes);
 
-  // The salvo and parachute phases reveal no hints when several boxes are pending.
+  // Each flare previews its own tier, except a planned reversal hides its signal.
   const shotInterval = shotCount >= 5 ? 180 : 240;
   kicker.textContent = `PHASE 01 // FLARE GUN SALVO (×${shotCount})`;
   title.textContent = shotCount > 1 ? `空投信號槍連開 ${shotCount} 槍！` : '空投信號槍發射！';
   schedule(() => gun.classList.add('aiming'), 50, token);
   for (let i = 0; i < shotCount; i++) {
-    const shotPrize = multi || revealModes[0] !== 'normal' ? neutralPrize : shotResults[i].prize;
+    const result = shotResults[i];
+    const mode = revealModes[batch.indexOf(result)];
+    const shotPrize = mode === 'reversal' ? neutralPrize : result.prize;
     schedule(() => {
       gun.classList.remove('fired');
       void gun.offsetWidth;
