@@ -2074,6 +2074,183 @@ input, textarea, select {
   100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
 }
 
+/* ---------- Multi-Shot Flare Salvo & Overdrive High-Tier FX (J 賞以上) ---------- */
+.drop-arena.overdrive {
+  box-shadow: inset 0 0 80px 18px var(--beam-color, rgba(242, 169, 0, 0.55));
+}
+
+/* MYTHIC SP-ONLY ULTIMATE OVERDRIVE */
+.drop-arena.sp-mythic {
+  box-shadow:
+    inset 0 0 110px 28px rgba(255, 211, 77, 0.72),
+    inset 0 0 60px 14px rgba(110, 198, 255, 0.55);
+  animation: spMythicPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes spMythicPulse {
+  0% { filter: brightness(1) saturate(1.1); }
+  100% { filter: brightness(1.14) saturate(1.35); }
+}
+
+.sp-vortex-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 4px solid #ffd34d;
+  box-shadow: 0 0 28px #ffd34d, 0 0 46px #6ec6ff;
+  transform: translate(-50%, -50%) scale(0.2);
+  pointer-events: none;
+  z-index: 16;
+  animation: spVortexExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes spVortexExpand {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(7.5); opacity: 0; border-width: 1px; }
+}
+
+.prize-pop-stage.anim-sp .pop-card {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(rgba(11, 14, 18, 0.94), rgba(11, 14, 18, 0.94)) padding-box,
+    linear-gradient(120deg, #ffd34d, #6ec6ff, #ff8fb1, #ffd34d) border-box;
+  box-shadow:
+    0 0 70px rgba(255, 211, 77, 0.68),
+    0 0 45px rgba(110, 198, 255, 0.55),
+    0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+.drop-arena.overdrive .arena-radar-ring {
+  border-color: var(--beam-color, rgba(255, 211, 77, 0.75));
+  border-width: 2px;
+  animation: slowSpin 3.2s linear infinite;
+}
+
+.flare-salvo-shot {
+  position: absolute;
+  bottom: 122px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 11;
+  animation: salvoRise 0.62s cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+}
+
+@keyframes salvoRise {
+  0% { bottom: 122px; left: 50%; opacity: 1; transform: translateX(-50%) scale(0.85); }
+  85% { bottom: 375px; left: var(--tx, 50%); opacity: 1; transform: translateX(-50%) scale(1.2); }
+  100% { bottom: 405px; left: var(--tx, 50%); opacity: 0; transform: translateX(-50%) scale(1.6); }
+}
+
+.flare-salvo-head {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 18px 8px var(--shot-color, #ff2d2d), 0 0 38px 14px var(--shot-glow, #ffd34d);
+}
+
+.flare-salvo-tail {
+  width: 6px;
+  height: 78px;
+  margin: -2px auto 0;
+  background: linear-gradient(180deg, #ffffff, var(--shot-color, #ff2d2d), transparent);
+  filter: blur(1.5px);
+}
+
+.flare-salvo-burst {
+  position: absolute;
+  top: 24px;
+  left: var(--tx, 50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, var(--shot-color, #ffd34d) 40%, transparent 100%);
+  transform: translateX(-50%) scale(0);
+  pointer-events: none;
+  z-index: 11;
+  animation: skyFlareBloom 0.75s ease-out forwards;
+}
+
+.wing-chute {
+  position: absolute;
+  top: -120px;
+  left: var(--wx, 26%);
+  width: 56px;
+  height: 70px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 12;
+  animation: wingDrop 1.05s cubic-bezier(0.25, 0.75, 0.35, 1) forwards;
+}
+
+@keyframes wingDrop {
+  0% { top: -110px; opacity: 0.9; transform: translateX(-50%) rotate(-8deg) scale(0.8); }
+  50% { transform: translateX(-46%) rotate(6deg) scale(0.9); }
+  90% { top: 215px; opacity: 0.85; transform: translateX(-50%) rotate(0deg) scale(0.85); }
+  100% { top: 225px; opacity: 0; transform: translateX(-50%) scale(0.6); }
+}
+
+.lightning-bolt {
+  position: absolute;
+  top: 0;
+  left: var(--lx, 50%);
+  width: 4px;
+  height: 240px;
+  background: linear-gradient(180deg, #ffffff, var(--bolt-color, #ffd34d), transparent);
+  box-shadow: 0 0 18px 6px var(--bolt-color, #ffd34d);
+  transform: translateX(-50%) skewX(var(--skew, -12deg));
+  pointer-events: none;
+  z-index: 18;
+  animation: boltZap 0.34s ease-out forwards;
+}
+
+@keyframes boltZap {
+  0% { opacity: 1; transform: translateX(-50%) skewX(var(--skew, -12deg)) scaleY(0.2); }
+  30% { opacity: 1; transform: translateX(-50%) skewX(var(--skew, -12deg)) scaleY(1.1); }
+  60% { opacity: 0.35; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) skewX(var(--skew, -12deg)) scaleY(1); }
+}
+
+/* Holographic metallic sheen sweep on J 賞以上 revealed prize cards */
+.prize-pop-stage.high-tier .pop-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.prize-pop-stage.high-tier .pop-card::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.42) 48%, rgba(255, 211, 77, 0.35) 52%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+  animation: holoSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+@keyframes holoSweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(115%); }
+}
+
+.prize-pop-stage.anim-mid .pop-sunburst,
+.prize-pop-stage.anim-chiikawa .pop-sunburst {
+  opacity: 0.55;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(77, 141, 255, 0.28) 0deg 10deg,
+    transparent 10deg 20deg,
+    rgba(255, 211, 77, 0.22) 20deg 30deg,
+    transparent 30deg 40deg
+  );
+  border-radius: 50%;
+  animation: slowSpin 14s linear infinite;
+}
+
 /* Floating Sparkles for Chiikawa / SP */
 .arena-spark {
   position: absolute;
