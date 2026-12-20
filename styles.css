@@ -1065,11 +1065,11 @@ input, textarea, select {
   letter-spacing: 0.04em;
 }
 
-/* ---------- Triple SP Spotlight Cards (SP-1 + SP-2 + SP-3) ---------- */
+/* ---------- SP Spotlight Cards ---------- */
 .sp-spotlight-mount {
   margin-bottom: 16px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1179,6 +1179,12 @@ input, textarea, select {
   object-fit: contain;
   padding: 8px;
 }
+
+.sp-media-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sp-media-pair img { min-width: 0; min-height: 0; }
 
 .sp-body {
   display: flex;
@@ -1322,6 +1328,36 @@ input, textarea, select {
   gap: 16px;
 }
 
+@media (min-width: 900px) {
+  .prize-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .prize-grid > .prize-card { grid-column: span 4; }
+
+  /* Seven grand cards fill two rows; the final G–I row has room for the H gallery. */
+  .prize-grid:has(> :nth-child(7):last-child) > :nth-child(-n+4),
+  .prize-grid:has(> :nth-child(8):last-child) > .prize-card,
+  .prize-grid:has(> :nth-child(10):last-child) > :nth-child(-n+4) {
+    grid-column: span 3;
+  }
+
+  .prize-grid > [data-prize-id="G"],
+  .prize-grid > [data-prize-id="I"] { grid-column: span 3; }
+
+  .prize-grid > [data-prize-id="H"] { grid-column: span 6; }
+
+  .prize-grid:not(:has(> [data-prize-id="G"])) > [data-prize-id="H"] { grid-column: span 8; }
+  .prize-grid:not(:has(> [data-prize-id="G"])) > [data-prize-id="I"] { grid-column: span 4; }
+
+  .prize-grid > [data-prize-id="H"] .prize-thumb { aspect-ratio: 2 / 1; }
+}
+
+@media (min-width: 641px) and (max-width: 899px) {
+  .prize-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prize-grid > .prize-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 .prize-card {
   position: relative;
   display: flex;
@@ -1377,6 +1413,33 @@ input, textarea, select {
   object-position: center center;
   padding: 8px;
 }
+
+.prize-thumb-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.prize-thumb-split img { min-width: 0; min-height: 0; }
+
+.prize-thumb-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.prize-thumb-gallery.contain-img img { min-width: 0; min-height: 0; padding: 4px; }
+
+.prize-card[data-prize-id="H"] .prize-thumb-gallery {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.prize-card[data-prize-id="H"] .prize-thumb-gallery img:nth-of-type(9) { grid-column: span 2; }
+
+.pop-img-wrap.pop-img-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pop-img-wrap.pop-img-pair img { min-width: 0; min-height: 0; }
 
 .prize-card:hover .prize-thumb img {
   transform: scale(1.05);
@@ -1618,6 +1681,22 @@ input, textarea, select {
 
 .arena-flash.flash-go {
   animation: screenFlash 0.55s ease-out forwards;
+}
+
+.drop-arena.reversal-alert::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #ffd34d;
+  box-shadow: inset 0 0 75px rgba(242, 169, 0, 0.5);
+  pointer-events: none;
+  z-index: 24;
+  animation: reversalPulse 0.38s ease-in-out 2 alternate;
+}
+
+@keyframes reversalPulse {
+  from { opacity: 0.15; }
+  to { opacity: 1; }
 }
 
 @keyframes screenFlash {
@@ -2695,6 +2774,48 @@ input, textarea, select {
   flex-direction: column;
   gap: 10px;
 }
+
+.leaderboard-details {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.leaderboard-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #ffd34d;
+}
+
+.leaderboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(280px, 35vh);
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.leaderboard-panel {
+  min-width: 0;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-hairline);
+  border-radius: 4px;
+}
+
+.leaderboard-panel h4 { margin: 0 0 4px; color: #ffd34d; }
+.leaderboard-panel p { margin: 0 0 8px; font-size: 11px; color: var(--color-muted); }
+.leaderboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--color-hairline);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.leaderboard-row strong { color: #ffd34d; white-space: nowrap; }
 
 .history-item {
   display: flex;
