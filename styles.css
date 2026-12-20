@@ -2796,16 +2796,134 @@ input, textarea, select {
 
 /* iPad mini Portrait (744x1133) & Tablet */
 @media (max-width: 900px) {
+  .top-hud {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+    gap: 10px;
+  }
+  .brand-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .brand-sub {
+    font-size: 10px;
+  }
+  .brand-title h1 {
+    font-size: 19px;
+  }
+  .hud-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .hud-btn {
+    padding: 7px 9px;
+    font-size: 12px;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+
   .main-container {
-    padding: 18px calc(16px + env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    padding: 14px calc(14px + env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    gap: 16px;
   }
   .hero-content,
-  .hero-content.hero-with-lastone { grid-template-columns: 1fr; }
-  .lastone-shrine { flex-direction: row; text-align: left; gap: 14px; }
-  .lastone-halo { width: 112px; height: 112px; margin: 0; flex-shrink: 0; }
-  .lastone-pills { justify-content: flex-start; }
+  .hero-content.hero-with-lastone {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 14px 16px 12px;
+  }
+  .hero-left-col {
+    gap: 12px;
+  }
+  .hero-copy h2 {
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+  .hero-desc {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .telemetry-grid {
+    gap: 8px;
+  }
+  .tele-card {
+    padding: 9px 11px;
+  }
+  .tele-value {
+    font-size: 24px;
+  }
+
+  /* Clean 2-column LAST ONE banner: [Halo] | [Ribbon + Title + Pills] */
+  .lastone-shrine {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    grid-template-areas:
+      "halo ribbon"
+      "halo meta";
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    column-gap: 16px;
+    row-gap: 6px;
+    padding: 12px 16px;
+  }
+  .lastone-halo {
+    grid-area: halo;
+    width: 112px;
+    height: 112px;
+    margin: 0;
+  }
+  .lastone-ribbon {
+    grid-area: ribbon;
+    align-self: end;
+    font-size: 13px;
+    padding: 3px 12px;
+  }
+  .lastone-meta {
+    grid-area: meta;
+    align-self: start;
+  }
+  .lastone-meta h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .lastone-pills {
+    justify-content: flex-start;
+  }
+
+  /* Command Dock: Full-width picker + clean 2x2 draw grid + full-width coordinate pick */
+  .command-dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px 16px;
+  }
+  .challenger-box {
+    width: 100%;
+    flex: none;
+    min-width: 0;
+  }
+  .draw-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    justify-content: stretch;
+  }
+  .draw-btn {
+    min-width: 0;
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 14px;
+  }
+  #toggleBoardBtn {
+    grid-column: 1 / -1;
+    min-height: 48px;
+    flex-direction: row;
+    gap: 10px;
+  }
+
   .sp-spotlight-mount { grid-template-columns: 1fr; }
-  .sp-card { display: grid; grid-template-columns: 200px 1fr; }
+  .sp-card { display: grid; grid-template-columns: 190px 1fr; }
   .sp-card .sp-media { aspect-ratio: 1 / 1; }
   .prize-grid { grid-template-columns: repeat(2, 1fr); }
   .prize-supply-grid { grid-template-columns: repeat(2, 1fr); }
