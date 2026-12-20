@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v22';
+const STORAGE_KEY = 'gary35_pubg_kuji_v23';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -319,24 +319,6 @@ const DEFAULT_PRIZES = [
     smokeColor: 'rgba(168, 85, 247, 0.72)'
   },
   {
-    id: 'N',
-    tier: 'N 賞',
-    name: 'PUBG 絕地求生 壽星私藏戰術周邊',
-    subtitle: '三級頭・平底鍋・空投戰術精神加持｜現場限定 PUBG 神秘周邊',
-    description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
-    maxValue: 0,
-    customValueText: '無價',
-    total: 27,
-    category: 'small',
-    wideCard: false,
-    contain: false,
-    image: './assets/prize-n-pubg.svg',
-    callout: 'WINNER WINNER! PRICELESS PUBG LOOT!',
-    flavor: '🍳 大吉大利！無價的 PUBG 戰術周邊 GET 😂',
-    beamColor: 'rgba(242, 169, 0, 0.72)',
-    smokeColor: 'rgba(242, 169, 0, 0.65)'
-  },
-  {
     id: 'O',
     tier: '媽咪賞',
     name: '媽咪愛心贊助賞（唐舖子刀叉組 ／ 維尼100週年陶瓷盤）',
@@ -355,6 +337,24 @@ const DEFAULT_PRIZES = [
       { label: '唐舖子 刀叉組', value: 199, image: './assets/prize-mom-tang.jpg?v=3' },
       { label: '維尼 100週年陶瓷盤', value: 250, image: './assets/prize-mom-pooh.jpg?v=3' }
     ]
+  },
+  {
+    id: 'N',
+    tier: 'N 賞',
+    name: 'PUBG 絕地求生 壽星私藏戰術周邊',
+    subtitle: '三級頭・平底鍋・空投戰術精神加持｜現場限定 PUBG 神秘周邊',
+    description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
+    maxValue: 0,
+    customValueText: '無價',
+    total: 27,
+    category: 'small',
+    wideCard: true,
+    contain: false,
+    image: './assets/prize-n-pubg.svg',
+    callout: 'WINNER WINNER! PRICELESS PUBG LOOT!',
+    flavor: '🍳 大吉大利！無價的 PUBG 戰術周邊 GET 😂',
+    beamColor: 'rgba(242, 169, 0, 0.72)',
+    smokeColor: 'rgba(242, 169, 0, 0.65)'
   }
 ];
 
@@ -916,8 +916,9 @@ function renderPrizes() {
       p.category === 'chiikawa' ? 'tier-card-chiikawa' :
       (p.category === 'small' || p.category === 'curse') ? 'tier-card-small' : '';
 
+    const spanClass = ['J', 'K'].includes(p.id) ? 'span-3' : ['L', 'M', 'O'].includes(p.id) ? 'span-2' : '';
     const card = document.createElement('article');
-    card.className = `prize-card ${cardClass} ${p.wideCard ? 'prize-card-wide' : ''} ${isSoldOut ? 'sold-out' : ''}`;
+    card.className = `prize-card ${cardClass} ${spanClass} ${p.wideCard ? 'prize-card-wide' : ''} ${isSoldOut ? 'sold-out' : ''}`;
     card.innerHTML = `
       <div class="prize-thumb ${p.contain ? 'contain-img' : ''}">
         <img src="${p.image}" alt="${p.name}" loading="lazy" />

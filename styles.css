@@ -1078,8 +1078,21 @@ input, textarea, select {
 .prize-supply-grid {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 16px;
+}
+
+.prize-supply-grid .prize-card.span-3 { grid-column: span 3; }
+.prize-supply-grid .prize-card.span-2 { grid-column: span 2; }
+.prize-supply-grid .prize-card.prize-card-wide { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .prize-supply-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .prize-supply-grid .prize-card.span-3,
+  .prize-supply-grid .prize-card.span-2 { grid-column: span 1; }
+  .prize-supply-grid .prize-card.prize-card-wide { grid-column: 1 / -1; }
 }
 
 .prize-card.prize-card-wide {
