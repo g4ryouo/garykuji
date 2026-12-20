@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garykuji",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "."
+  },
+  "routes": [
+    {
+      "pattern": "kuji.shiuverse.com",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,1431 @@
+/* ==========================================================================
+   Gary's 35th Birthday｜PUBG 空投一番賞
+   Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
+   ========================================================================== */
+
+const STORAGE_KEY = 'gary35_pubg_kuji_v18';
+// Weight for each SP ticket so at 121 full pool (119 normal + 2 SP), each SP is exactly 0.20% (0.239 / 119.478)
+const SP_TICKET_WEIGHT = 0.239;
+
+const DEFAULT_PRIZES = [
+  {
+    id: 'SP1',
+    tier: 'SP-1 賞',
+    name: '壽屋 ARTFX J 1/7 PVC《遊戲王》黑魔導女孩',
+    subtitle: '1/7 比例精緻塗裝完成品｜附經典魔法陣底座',
+    description: '模型界經典神物！壽屋（KOTOBUKIYA）1/7 比例黑魔導女孩 PVC 完成品，附專屬浮空魔法陣底座，全場單價最高夢幻頭獎！',
+    maxValue: 3600,
+    valueLabel: '最高預估價值',
+    total: 1,
+    category: 'sp',
+    contain: true,
+    image: './assets/prize-sp-dmg.jpg',
+    callout: 'WINNER WINNER! MYTHIC AIRDROP!!',
+    flavor: '✨ 召喚黑魔導女孩！全場最高價值神賞！',
+    beamColor: 'rgba(255, 143, 177, 0.9)',
+    smokeColor: 'rgba(255, 211, 77, 0.88)'
+  },
+  {
+    id: 'SP2',
+    tier: 'SP-2 賞',
+    name: '京城之霜 頂級抗老撫紋美肌雙盒組',
+    subtitle: '超維 A 微晶冰錐撫紋貼（3對裝）＋ 60 植萃全能乳 32ml',
+    description: '牛爾老師旗下頂級奢華保養雙入組！包含專利 3,000 支溶解型微晶冰錐撫紋貼（官方牌價 NT$2,700）＋ 60 植萃十全頂級全能乳 32ml（市價 NT$540）！',
+    maxValue: 3240,
+    valueLabel: '官方牌價',
+    total: 1,
+    category: 'sp',
+    luxury: true,
+    contain: true,
+    image: './assets/prize-sp-jingcheng.jpg?v=3',
+    callout: 'WINNER WINNER! LUXURY AIRDROP!!',
+    flavor: '💎 頂級保養雙盒組！官方牌價 NT$3,240！',
+    beamColor: 'rgba(255, 211, 77, 0.9)',
+    smokeColor: 'rgba(255, 45, 45, 0.85)'
+  },
+  {
+    id: 'LAST_ONE',
+    tier: 'LAST ONE 最後賞',
+    name: 'ちいかわ 小八滿滿賞 A 賞 超 BIG 娃娃（要拍囉—！！！）',
+    subtitle: '全長約 48cm 拿相機超巨型小八｜抽完最後一抽直接帶走！',
+    description: '日本官方線上抽《ハチワレだらけくじ》最高級 A 賞超 BIG 絨毛娃娃！本獎項為「最後賞」，不佔一般籤數——誰抽出全場最後 1 張空投籤清台，就直接把這隻超巨型小八免費抱回家！',
+    maxValue: 3200,
+    valueLabel: '最高預估價值',
+    total: 0,
+    isLastOne: true,
+    category: 'sp',
+    contain: true,
+    image: './assets/prize-sp-hachiware.jpg',
+    callout: 'LAST ONE!! 清台免費抱走超大小八!!',
+    flavor: '👑 恭喜清台！LAST ONE 超大小八免費送給你！',
+    beamColor: 'rgba(110, 198, 255, 0.92)',
+    smokeColor: 'rgba(255, 211, 77, 0.88)'
+  },
+  {
+    id: 'A',
+    tier: 'A 賞',
+    name: '一番賞 JOJO《THE★JOJO WORLD》D 賞 東方仗助 公仔',
+    subtitle: '日版一番賞｜第四部《不滅鑽石》金色座椅立體化',
+    description: 'THE★JOJO WORLD 限定新繪插畫立體化！東方仗助優雅坐於金色雕花座椅上，細緻塗裝與收藏價值極高。',
+    maxValue: 1700,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-a-josuke.jpg',
+    callout: 'HIGH-VALUE CARE PACKAGE!!',
+    flavor: '👑 第四部人氣王！嘟啦啦啦！',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(242, 169, 0, 0.8)'
+  },
+  {
+    id: 'B',
+    tier: 'B 賞',
+    name: 'GSC 黏土人 #2820《遊戲王》城之內克也',
+    subtitle: 'Good Smile Company｜附經典招牌「完美城之內顏藝下巴臉」！',
+    description: '網路迷因界傳說！GSC 正版黏土人城之內克也，附經典下巴顏藝表情零件、決鬥盤與卡牌配件，抽到直接笑翻全場！',
+    maxValue: 1450,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-b-jonouchi.jpg',
+    callout: 'HIGH-VALUE CARE PACKAGE!!',
+    flavor: '😂 完美城之內顏藝降臨！笑翻全場！',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(242, 169, 0, 0.8)'
+  },
+  {
+    id: 'C',
+    tier: 'C 賞',
+    name: '一番賞 JOJO《THE★JOJO WORLD》B 賞 喬瑟夫・喬斯達 公仔',
+    subtitle: '日版一番賞｜第二部《戰鬥潮流》經典二喬座椅公仔',
+    description: '身穿帥氣背心、帶著招牌自信笑容坐於金色王座上的年輕二喬！收藏控必搶。',
+    maxValue: 1400,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-b-joseph.jpg',
+    callout: 'HIGH-VALUE CARE PACKAGE!!',
+    flavor: '⚡ 你的下一句話是「我抽到大獎了！」',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(242, 169, 0, 0.8)'
+  },
+  {
+    id: 'D',
+    tier: 'D 賞',
+    name: '一番賞 JOJO《THE★JOJO WORLD》A 賞 喬納森・喬斯達 公仔',
+    subtitle: '日版一番賞｜第一部《幻影血脈》初代紳士喬納森',
+    description: '系列原點初代 JOJO！紳士西裝造型配金色典雅座椅，與二喬、仗助擺在一起氣場無敵。',
+    maxValue: 1300,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-c-jonathan.jpg',
+    callout: 'HIGH-VALUE CARE PACKAGE!!',
+    flavor: '✨ 黃金精神！初代紳士降臨！',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(242, 169, 0, 0.8)'
+  },
+  {
+    id: 'E',
+    tier: 'E 賞',
+    name: '一番賞 排球少年《烏野的未來》A 賞 日向翔陽 公仔',
+    subtitle: '日版一番賞｜烏野高校黑球衣 × 肩披外套造型',
+    description: '身著烏野高校黑色球衣、肩披隊服外套並伴隨烏鴉元素的帥氣立體化日向翔陽！',
+    maxValue: 1000,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-d-hinata.png',
+    callout: 'HIGH-VALUE CARE PACKAGE!!',
+    flavor: '🏐 飛吧！烏野最強誘餌登場！',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(255, 115, 0, 0.8)'
+  },
+  {
+    id: 'F',
+    tier: 'F 賞',
+    name: 'HUNTER×HUNTER 獵人 Grandista 奇犽 大型公仔',
+    subtitle: 'Banpresto Grandista｜約 25cm 超高份量感暗殺者造型',
+    description: '主打壓倒性大尺寸與高密度雕刻的 Grandista 系列！完美還原奇犽冷冽空虛的暗殺者眼神與細節，單獨登場氣場滿點。',
+    maxValue: 850,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-e-killua.jpg',
+    callout: 'TACTICAL FIGURE DROP!!',
+    flavor: '⚡ 神速開箱！25cm 大隻奇犽帶回家！',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(77, 141, 255, 0.82)'
+  },
+  {
+    id: 'G',
+    tier: 'G 賞',
+    name: 'ちいかわ × 三麗鷗聯名 BIG 娃娃自選（共 2 隻）',
+    subtitle: '小桃 × 庫洛米 BIG 娃娃 ／ 小八 × Hello Kitty BIG 娃娃',
+    description: '超人氣三麗鷗聯名限定 BIG 娃娃！共 2 款（小桃×庫洛米、小八×Hello Kitty），先抽先挑，女生朋友必搶！',
+    maxValue: 1200,
+    total: 2,
+    category: 'chiikawa',
+    contain: true,
+    image: './assets/prize-g-sanrio-mix.jpg?v=2',
+    callout: 'SANRIO × CHIIKAWA DROP ★',
+    flavor: '🎀 超搶手三麗鷗聯名 BIG 娃娃！',
+    beamColor: 'rgba(255, 143, 177, 0.9)',
+    smokeColor: 'rgba(110, 198, 255, 0.85)',
+    gallery: [
+      { label: '小桃×庫洛米', value: 1200, image: './assets/prize-f-kuromi.jpg?v=2' },
+      { label: '小八×Kitty', value: 750, image: './assets/prize-g-kitty-hachiware.jpg?v=2' }
+    ]
+  },
+  {
+    id: 'H',
+    tier: 'H 賞',
+    name: '日版人氣景品公仔自選（共 10 隻）',
+    subtitle: 'Grandista 爆豪／宿儺／轟焦凍 Ⅱ×2／善逸火雷神×2／渡我／神速奇犽／降谷零／黑暗大法師',
+    description: '全部都是日版大盒人氣景品公仔（共 10 隻）！點下方圖鑑可瀏覽全款式，先抽先挑帶回家！',
+    maxValue: 750,
+    total: 10,
+    category: 'mid',
+    contain: true,
+    image: './assets/prize-h-figures-mix.jpg?v=2',
+    callout: 'BLUE ZONE FIGURE DROP!!',
+    flavor: '⚡ 10 隻日版人氣景品公仔任你挑！',
+    beamColor: 'rgba(77, 141, 255, 0.88)',
+    smokeColor: 'rgba(77, 141, 255, 0.8)',
+    gallery: [
+      { label: 'Grandista 爆豪', value: 750, image: './assets/prize-g-bakugo.jpg' },
+      { label: 'MAXIMATIC 宿儺', value: 700, image: './assets/prize-f-sukuna.jpg?v=3' },
+      { label: '轟焦凍 Ⅱ', value: 680, image: './assets/prize-e-todoroki.png' },
+      { label: '我妻善逸 火雷神', value: 660, image: './assets/prize-g-zenitsu.jpg' },
+      { label: '渡我 Noir Edge', value: 600, image: './assets/prize-e-toga.jpg' },
+      { label: '奇犽 神速', value: 600, image: './assets/prize-e-killua-godspeed.jpg' },
+      { label: '柯南 降谷零', value: 550, image: './assets/prize-e-furuya.webp' }
+    ]
+  },
+  {
+    id: 'I',
+    tier: 'I 賞',
+    name: '哆啦A夢 電影版水手帽毛絨超 BIG 娃娃',
+    subtitle: '約 50cm 超巨型毛絨款｜真人抱著超大隻（附水手船長帽）',
+    description: '存在感爆棚的約 50cm 超大隻毛絨哆啦A夢（現場款為電影版水手船長帽造型）！抱在懷裡跟半個人一樣大，超軟超療癒。',
+    maxValue: 650,
+    total: 1,
+    category: 'mid',
+    contain: true,
+    image: './assets/prize-g-doraemon.jpg?v=2',
+    callout: 'BIG DORAEMON DROP!!',
+    flavor: '🔔 超大 40cm 哆啦A夢抱回家！',
+    beamColor: 'rgba(77, 141, 255, 0.88)',
+    smokeColor: 'rgba(110, 198, 255, 0.82)'
+  },
+  {
+    id: 'J',
+    tier: 'J 賞',
+    name: '寶可夢人氣景品大娃娃自選（共 5 隻）',
+    subtitle: '快龍／皮丘／新葉喵／布撥／甜冷美后（日版景品大娃娃）',
+    description: '超人氣寶可夢日版景品大娃娃大軍！包含快龍、皮丘、新葉喵、布撥、甜冷美后共 5 隻，先抽先挑！',
+    maxValue: 600,
+    total: 5,
+    category: 'mid',
+    contain: true,
+    image: './assets/prize-j-pokemon-only.jpg',
+    callout: 'POKÉMON BIG PLUSH DROP!',
+    flavor: '🐉 收服寶可夢！5 隻人氣大娃娃任你挑！',
+    beamColor: 'rgba(255, 211, 77, 0.85)',
+    smokeColor: 'rgba(77, 141, 255, 0.78)',
+    gallery: [
+      { label: '寶可夢 快龍', value: 600, image: './assets/poke-dragonite.png' },
+      { label: '寶可夢 皮丘', value: 480, image: './assets/poke-pichu.png' },
+      { label: '寶可夢 新葉喵', value: 480, image: './assets/poke-sprigatito.png' },
+      { label: '寶可夢 布撥', value: 450, image: './assets/poke-pawmi.png' },
+      { label: '寶可夢 甜冷美后', value: 450, image: './assets/poke-tsareena.png' }
+    ]
+  },
+  {
+    id: 'K',
+    tier: 'K 賞',
+    name: '吉伊卡哇＆小八滿滿賞 E 賞 全身絨毛徽章吊飾（自選）',
+    subtitle: '日版官方線上抽兩系列混合｜超萌全身絨毛小娃娃別針',
+    description: '《ちいかわだらけくじ》與《ハチワレだらけくじ》兩大熱門線上抽 E 賞混合自選！掛包包、放桌上都可愛到融化。',
+    maxValue: 380,
+    total: 10,
+    category: 'chiikawa',
+    contain: false,
+    image: './assets/prize-h-chiikawa.jpg',
+    callout: 'KAWAII SUPPLY DROP ★',
+    flavor: '💙 哇——！超可愛吉伊＆小八自選！',
+    beamColor: 'rgba(110, 198, 255, 0.85)',
+    smokeColor: 'rgba(255, 143, 177, 0.75)'
+  },
+  {
+    id: 'L',
+    tier: 'L 賞',
+    name: '日版一番賞小獎自選（未拆盲袋・海報・毛巾・吊飾）',
+    subtitle: '進擊的巨人／海賊王／排球少年／JOJO 等正版日版小獎任選',
+    description: '壽星親自從日本與各大一番賞帶回來的正版未拆小獎大禮包！包含進擊的巨人透明海報、海賊王懸賞單海報、排球少年／JOJO／獵人各式毛巾、壓克力、盲袋吊飾現場隨你挑。',
+    maxValue: 150,
+    total: 46,
+    category: 'small',
+    contain: true,
+    image: './assets/prize-i-jp-small.jpg',
+    callout: 'SUPPLY CRATE SECURED',
+    flavor: '🎒 日版一番賞補給 GET！現場隨便挑！',
+    beamColor: 'rgba(244, 241, 230, 0.55)',
+    smokeColor: 'rgba(255, 45, 45, 0.65)'
+  },
+  {
+    id: 'M',
+    tier: 'M 賞',
+    name: '台灣康是美 咒術迴戰《懷玉・玉折》小獎',
+    subtitle: '五條悟＆夏油傑高專篇｜相框磁鐵・搖搖壓克力立牌盲袋',
+    description: '康是美限定《咒術迴戰》最強集結盲抽小獎！包含經典瞬間相框磁鐵、搖搖壓克力立牌吊飾等未拆盲袋（壽星認證的小垃圾也是滿滿的愛 😂）。',
+    maxValue: 100,
+    total: 39,
+    category: 'curse',
+    contain: false,
+    image: './assets/prize-j-cosmed.webp',
+    callout: 'CURSED ENERGY SUPPLY!',
+    flavor: '🟣 康是美咒術加持！小垃圾也是愛 😂',
+    beamColor: 'rgba(168, 85, 247, 0.82)',
+    smokeColor: 'rgba(168, 85, 247, 0.72)'
+  }
+];
+
+/* ---------- Application State ---------- */
+let state = {
+  prizes: [],
+  tickets: [], // [{ number: 1..83, prizeId: 'SP', opened: false, player: '', time: '' }]
+  history: [],
+  soundOn: true,
+  filter: 'all'
+};
+
+let selectedTicketNumbers = new Set();
+let lastBatch = [];
+let animTimers = [];
+let animToken = 0;
+
+/* ---------- Sound Synthesizer (Web Audio API — Zero External Files) ---------- */
+const SoundFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!state.soundOn) return null;
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function tone(freq, start, dur, type = 'sine', vol = 0.14, endFreq = null) {
+    const c = getCtx();
+    if (!c) return;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, c.currentTime + start);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + start + dur);
+    gain.gain.setValueAtTime(0.0001, c.currentTime + start);
+    gain.gain.linearRampToValueAtTime(vol, c.currentTime + start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(c.currentTime + start);
+    osc.stop(c.currentTime + start + dur + 0.02);
+  }
+
+  function noise(start, dur, vol = 0.12, filterFreq = 800) {
+    const c = getCtx();
+    if (!c) return;
+    const bufferSize = Math.floor(c.sampleRate * dur);
+    const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(filterFreq, c.currentTime + start);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(vol, c.currentTime + start);
+    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(c.destination);
+    src.start(c.currentTime + start);
+  }
+
+  return {
+    unlock() {
+      const c = getCtx();
+      if (c && c.state === 'suspended') c.resume();
+    },
+    playFlareLaunch() {
+      // Heavy flare gun THOOM + ascending whistle
+      tone(150, 0, 0.22, 'sawtooth', 0.22, 42);
+      noise(0, 0.18, 0.2, 600);
+      tone(420, 0.08, 0.55, 'triangle', 0.12, 1380);
+      noise(0.1, 0.45, 0.08, 2200);
+    },
+    playCrateLand() {
+      // Deep ground thud
+      tone(110, 0, 0.26, 'sine', 0.28, 34);
+      noise(0, 0.22, 0.18, 280);
+    },
+    playCrateCharge() {
+      tone(220, 0, 0.48, 'sawtooth', 0.08, 560);
+    },
+    playReveal(category) {
+      // Burst pop
+      noise(0, 0.16, 0.18, 1200);
+      if (category === 'sp') {
+        // Epic Golden Supernova Fanfare!
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+        notes.forEach((n, i) => tone(n, 0.04 + i * 0.075, 0.55, 'triangle', 0.16));
+        tone(523.25, 0.52, 0.9, 'sawtooth', 0.1);
+        tone(783.99, 0.52, 0.9, 'triangle', 0.12);
+        tone(1046.5, 0.52, 1.0, 'sine', 0.16);
+      } else if (category === 'grand') {
+        // PUBG Victory Brass Chord
+        [440, 554.37, 659.25, 880].forEach((n, i) => tone(n, 0.03 + i * 0.07, 0.48, 'triangle', 0.15));
+        tone(880, 0.35, 0.65, 'sine', 0.14);
+      } else if (category === 'mid') {
+        // Cyber Blue-Zone Powerup
+        [493.88, 659.25, 987.77].forEach((n, i) => tone(n, i * 0.06, 0.32, 'sine', 0.13));
+      } else if (category === 'chiikawa') {
+        // Cute Bouncy Chiikawa Arpeggio
+        [587.33, 739.99, 880, 1174.66].forEach((n, i) => tone(n, i * 0.065, 0.28, 'sine', 0.14));
+      } else if (category === 'curse') {
+        // Playful Cursed Energy Chime
+        tone(220, 0, 0.25, 'triangle', 0.14, 165);
+        tone(330, 0.12, 0.32, 'sine', 0.12, 440);
+      } else {
+        // Crisp Tactical Loot Ping
+        tone(523.25, 0, 0.15, 'sine', 0.12);
+        tone(659.25, 0.09, 0.22, 'sine', 0.12);
+      }
+    }
+  };
+})();
+
+/* ---------- Canvas Confetti Engine ---------- */
+const Confetti = (() => {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let rafId = null;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function burst(palette, count = 90) {
+    const cx = canvas.width / 2;
+    const cy = canvas.height * 0.44;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 4 + Math.random() * 12;
+      particles.push({
+        x: cx + (Math.random() - 0.5) * 80,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4.5,
+        size: 5 + Math.random() * 7,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 14,
+        life: 1
+      });
+    }
+    if (!rafId) loop();
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter((p) => p.life > 0.02);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.26;
+      p.vx *= 0.985;
+      p.rot += p.vRot;
+      p.life -= 0.011;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+      ctx.restore();
+    }
+    if (particles.length > 0) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+    }
+  }
+
+  return { burst };
+})();
+
+/* ---------- Helpers ---------- */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatMoney(n) {
+  return Number(n || 0).toLocaleString('zh-TW');
+}
+
+function getPrize(id) {
+  return state.prizes.find((p) => p.id === id) || state.prizes[state.prizes.length - 1];
+}
+
+function getSortedPrizes() {
+  // Keep clean tier order (SP -> LAST ONE -> A -> B -> C -> D -> E -> F -> G -> H -> I)
+  return [...state.prizes];
+}
+
+function getRemainingByPrize(prizeId) {
+  return state.tickets.filter((t) => t.prizeId === prizeId && !t.opened).length;
+}
+
+function getTicketWeight(prizeId) {
+  const p = getPrize(prizeId);
+  return p && p.category === 'sp' && !p.isLastOne ? SP_TICKET_WEIGHT : 1;
+}
+
+function getRealProbability(prizeId) {
+  const unopened = state.tickets.filter((t) => !t.opened);
+  if (unopened.length === 0) return 0;
+  let totalW = 0;
+  let targetW = 0;
+  for (const t of unopened) {
+    const w = getTicketWeight(t.prizeId);
+    totalW += w;
+    if (t.prizeId === prizeId) targetW += w;
+  }
+  return totalW > 0 ? (targetW / totalW) * 100 : 0;
+}
+
+function getGroupRealProbability(idSet) {
+  const unopened = state.tickets.filter((t) => !t.opened);
+  if (unopened.length === 0) return 0;
+  let totalW = 0;
+  let groupW = 0;
+  for (const t of unopened) {
+    const w = getTicketWeight(t.prizeId);
+    totalW += w;
+    if (idSet.has(t.prizeId)) groupW += w;
+  }
+  return totalW > 0 ? (groupW / totalW) * 100 : 0;
+}
+
+function pickWeightedTicket(pool) {
+  let totalW = 0;
+  for (const t of pool) totalW += getTicketWeight(t.prizeId);
+  let r = Math.random() * totalW;
+  for (let i = 0; i < pool.length; i++) {
+    r -= getTicketWeight(pool[i].prizeId);
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+function getTierBadgeClass(category) {
+  if (category === 'sp') return 'tier-sp';
+  if (category === 'grand') return 'tier-grand';
+  if (category === 'mid') return 'tier-mid';
+  if (category === 'chiikawa') return 'tier-chiikawa';
+  return 'tier-small';
+}
+
+function buildFreshTickets(prizes) {
+  const pool = [];
+  prizes.forEach((p) => {
+    if (p.isLastOne) return; // LAST ONE does not occupy a normal ticket!
+    const count = Math.max(0, parseInt(p.total, 10) || 0);
+    for (let i = 0; i < count; i++) pool.push(p.id);
+  });
+  const shuffled = shuffle(pool);
+  return shuffled.map((prizeId, idx) => ({
+    number: idx + 1,
+    prizeId,
+    opened: false,
+    player: '',
+    time: ''
+  }));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      prizes: state.prizes,
+      tickets: state.tickets,
+      history: state.history,
+      soundOn: state.soundOn
+    }));
+  } catch (e) {
+    console.warn('localStorage save failed:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.prizes) && parsed.prizes.length && Array.isArray(parsed.tickets)) {
+        state.prizes = parsed.prizes;
+        state.tickets = parsed.tickets;
+        state.history = Array.isArray(parsed.history) ? parsed.history : [];
+        state.soundOn = parsed.soundOn !== false;
+        return;
+      }
+    }
+  } catch (e) {
+    console.warn('localStorage load failed:', e);
+  }
+  state.prizes = structuredClone(DEFAULT_PRIZES);
+  state.tickets = buildFreshTickets(state.prizes);
+  state.history = [];
+  state.soundOn = true;
+}
+
+/* ---------- Ambient Ember Sparks (from 2026bd.shiuverse.com) ---------- */
+function initEmbers() {
+  const field = document.getElementById('emberField');
+  field.innerHTML = '';
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('span');
+    el.className = 'ember';
+    el.style.left = `${Math.random() * 100}%`;
+    el.style.animationDuration = `${7 + Math.random() * 9}s`;
+    el.style.animationDelay = `${Math.random() * 8}s`;
+    el.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+    field.appendChild(el);
+  }
+}
+
+/* ---------- Render All UI ---------- */
+function renderAll() {
+  renderTelemetry();
+  renderPrizes();
+  renderTicketWall();
+  renderHistory();
+  renderAdmin();
+  updateSoundButton();
+}
+
+function renderTelemetry() {
+  const total = state.tickets.length;
+  const unopened = state.tickets.filter((t) => !t.opened);
+  const rem = unopened.length;
+
+  const grandIds = new Set(state.prizes.filter((p) => p.category === 'sp' || p.category === 'grand').map((p) => p.id));
+  const midIds = new Set(state.prizes.filter((p) => ['G', 'H', 'I', 'J'].includes(p.id)).map((p) => p.id));
+
+  const grandTotal = state.tickets.filter((t) => grandIds.has(t.prizeId)).length;
+  const grandLeft = unopened.filter((t) => grandIds.has(t.prizeId)).length;
+  const figureIds = new Set([...grandIds, ...midIds]);
+  const grandRate = getGroupRealProbability(grandIds);
+  const figureRate = getGroupRealProbability(figureIds);
+  const lastOnePrize = state.prizes.find((p) => p.isLastOne);
+  const poolValue = unopened.reduce((sum, t) => sum + (getPrize(t.prizeId)?.maxValue || 0), 0) + (rem > 0 && lastOnePrize ? lastOnePrize.maxValue : 0);
+
+  document.getElementById('statRemaining').textContent = rem;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statProgress').style.width = total ? `${(rem / total) * 100}%` : '0%';
+  document.getElementById('statGrandLeft').textContent = grandLeft;
+  document.getElementById('statGrandTotal').textContent = grandTotal;
+  document.getElementById('statGrandRate').textContent = `${grandRate.toFixed(1)}%`;
+  document.getElementById('statFigureRate').textContent = `${figureRate.toFixed(1)}%`;
+  document.getElementById('statPoolValue').textContent = formatMoney(poolValue);
+  document.getElementById('historyCountBadge').textContent = state.history.length;
+
+  const spTag = document.getElementById('spStatusTag');
+  const lastOneCard = document.getElementById('lastOneHeroCard');
+  const lastOneCd = document.getElementById('lastOneCountdownPill');
+  if (rem > 0) {
+    spTag.textContent = `👑 最後賞：距清台還剩 ${rem} 抽`;
+    spTag.style.color = '#6ec6ff';
+    if (lastOneCd) lastOneCd.textContent = `距清台 ${rem} 抽`;
+    if (lastOneCard) lastOneCard.classList.remove('claimed');
+  } else {
+    spTag.textContent = '👑 LAST ONE 超大小八已被清台抱走！';
+    spTag.style.color = '#ffd34d';
+    if (lastOneCd) lastOneCd.textContent = '已清台抱走！';
+    if (lastOneCard) lastOneCard.classList.add('claimed');
+  }
+
+  document.querySelectorAll('[data-draw], #freeDrawBtn').forEach((btn) => {
+    btn.disabled = rem === 0;
+  });
+}
+
+function renderPrizes() {
+  const sorted = getSortedPrizes();
+  const totalRem = state.tickets.filter((t) => !t.opened).length;
+  const spMount = document.getElementById('spSpotlightMount');
+  const grid = document.getElementById('prizeGrid');
+  const supplyGrid = document.getElementById('prizeSupplyGrid');
+
+  spMount.innerHTML = '';
+  grid.innerHTML = '';
+  if (supplyGrid) supplyGrid.innerHTML = '';
+
+  const filtered = sorted.filter((p) => {
+    if (state.filter === 'all') return true;
+    if (state.filter === 'grand') return p.category === 'sp' || p.category === 'grand';
+    if (state.filter === 'mid') return p.category === 'mid' || p.category === 'chiikawa';
+    if (state.filter === 'small') return p.category === 'small' || p.category === 'curse';
+    return true;
+  });
+
+  filtered.forEach((p) => {
+    const rem = getRemainingByPrize(p.id);
+    const pctNum = getRealProbability(p.id);
+    const pct = pctNum > 0 && pctNum < 1 ? pctNum.toFixed(2) : pctNum.toFixed(1);
+    const stockPct = p.total ? (rem / p.total) * 100 : 0;
+    const isSoldOut = rem === 0;
+
+    if (p.isLastOne) {
+      // Displayed in the dedicated Top-Right Hero Shrine!
+      return;
+    }
+    if (p.category === 'sp') {
+      const isLast = !!p.isLastOne;
+      const lastSoldOut = isLast && totalRem === 0;
+      const sold = isLast ? lastSoldOut : isSoldOut;
+      const card = document.createElement('article');
+      card.className = `sp-card ${isLast ? 'sp-card-lastone' : p.luxury ? 'sp-card-luxury' : ''} ${sold ? 'sold-out' : ''}`;
+      card.innerHTML = `
+        <div class="sp-media">
+          <img src="${p.image}" alt="${p.name}" loading="eager" style="${p.contain ? '' : 'object-fit:cover;padding:0;'}" />
+          ${sold ? '<div class="claimed-stamp">CLAIMED</div>' : ''}
+        </div>
+        <div class="sp-body">
+          <div class="sp-top-tags">
+            <span class="tier-badge ${isLast ? 'tier-lastone' : 'tier-sp'}">${p.tier}</span>
+            <span class="value-chip value-chip-lg">${p.valueLabel || '最高預估價值'} NT$${formatMoney(p.maxValue)}</span>
+          </div>
+          <h4>${p.name}</h4>
+          <p class="sp-sub">${p.subtitle}</p>
+          <div class="stock-row">
+            ${isLast
+              ? `<span>清台免費帶走</span><span>距清台 <b class="accent-gold">${totalRem}</b> 抽</span>`
+              : `<span>剩餘 <b>${rem}</b> / ${p.total}</span><span>即時機率 <b class="accent-gold">${pct}%</b></span>`
+            }
+          </div>
+          <div class="stock-bar"><div class="stock-bar-fill" style="width:${isLast ? (totalRem > 0 ? 100 : 0) : stockPct}%"></div></div>
+        </div>
+      `;
+      card.addEventListener('click', () => openDetailModal(p.id));
+      spMount.appendChild(card);
+      return;
+    }
+
+    const cardClass =
+      p.category === 'mid' ? 'tier-card-mid' :
+      p.category === 'chiikawa' ? 'tier-card-chiikawa' :
+      (p.category === 'small' || p.category === 'curse') ? 'tier-card-small' : '';
+
+    const card = document.createElement('article');
+    card.className = `prize-card ${cardClass} ${isSoldOut ? 'sold-out' : ''}`;
+    card.innerHTML = `
+      <div class="prize-thumb ${p.contain ? 'contain-img' : ''}">
+        <img src="${p.image}" alt="${p.name}" loading="lazy" />
+        <span class="tier-badge ${getTierBadgeClass(p.category)}">${p.tier}</span>
+        <span class="value-float">最高預估 NT$${formatMoney(p.maxValue)}</span>
+        ${isSoldOut ? '<div class="claimed-stamp">CLAIMED</div>' : ''}
+      </div>
+      <div class="prize-info">
+        <h4>${p.name}</h4>
+        <p class="prize-sub">${p.subtitle}</p>
+        <div class="stock-row">
+          <span>剩餘 <b>${rem}</b> / ${p.total}</span>
+          <span>機率 <b class="accent-gold">${pct}%</b></span>
+        </div>
+        <div class="stock-bar"><div class="stock-bar-fill" style="width:${stockPct}%"></div></div>
+      </div>
+    `;
+    card.addEventListener('click', () => openDetailModal(p.id));
+    if (supplyGrid && ['J', 'K', 'L', 'M'].includes(p.id)) {
+      supplyGrid.appendChild(card);
+    } else {
+      grid.appendChild(card);
+    }
+  });
+}
+
+function renderTicketWall() {
+  const grid = document.getElementById('ticketWallGrid');
+  grid.innerHTML = '';
+
+  state.tickets.forEach((t) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const prize = getPrize(t.prizeId);
+    const isGrand = prize && (prize.category === 'sp' || prize.category === 'grand');
+
+    if (t.opened) {
+      btn.className = `ticket-cell opened ${isGrand ? 'opened-grand' : ''}`;
+      btn.disabled = true;
+      btn.innerHTML = `<span>#${String(t.number).padStart(2, '0')}</span><span class="cell-tier">${prize ? prize.id : '?'}</span>`;
+    } else {
+      const isSel = selectedTicketNumbers.has(t.number);
+      btn.className = `ticket-cell ${isSel ? 'selected' : ''}`;
+      btn.textContent = `#${String(t.number).padStart(2, '0')}`;
+      btn.addEventListener('click', () => {
+        if (selectedTicketNumbers.has(t.number)) {
+          selectedTicketNumbers.delete(t.number);
+        } else {
+          if (selectedTicketNumbers.size >= 5) return;
+          selectedTicketNumbers.add(t.number);
+        }
+        renderTicketWall();
+      });
+    }
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('selectedCount').textContent = selectedTicketNumbers.size;
+  document.getElementById('openSelectedBtn').disabled = selectedTicketNumbers.size === 0;
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (state.history.length === 0) {
+    list.innerHTML = '<p style="color:var(--color-muted);text-align:center;padding:30px 0;">尚未擊發任何空投槍，快開始第一抽！</p>';
+    return;
+  }
+  list.innerHTML = '';
+  [...state.history].reverse().forEach((item) => {
+    const prize = getPrize(item.prizeId);
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    row.innerHTML = `
+      <img src="${prize.image}" alt="${prize.name}" />
+      <div class="history-item-body">
+        <div class="history-item-top">
+          <span>#${String(item.ticketNumber).padStart(2, '0')} ・ ${item.player || '匿名特種兵'}</span>
+          <span>${item.time}</span>
+        </div>
+        <div class="history-item-title">
+          <span class="accent-gold">[${prize.tier}]</span> ${prize.name}
+        </div>
+        <div class="history-item-top" style="margin-top:3px;">
+          <span>最高預估價值 NT$${formatMoney(prize.maxValue)}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function renderAdmin() {
+  const container = document.getElementById('adminPrizeList');
+  container.innerHTML = '';
+  getSortedPrizes().forEach((p) => {
+    const row = document.createElement('div');
+    row.className = 'admin-row';
+    row.innerHTML = `
+      <div class="admin-thumb-col">
+        <img src="${p.image}" alt="${p.name}" />
+        <label class="upload-label">
+          更換圖片
+          <input type="file" accept="image/*" style="display:none" data-upload="${p.id}" />
+        </label>
+      </div>
+      <div class="admin-fields">
+        <input class="full-span" type="text" value="${p.name.replace(/"/g, '&quot;')}" data-field="name" data-id="${p.id}" placeholder="獎品名稱" />
+        <input type="text" value="${p.subtitle.replace(/"/g, '&quot;')}" data-field="subtitle" data-id="${p.id}" placeholder="副標題" />
+        <input type="number" value="${p.maxValue}" data-field="maxValue" data-id="${p.id}" placeholder="最高價值" title="最高預估價值 (NT$)" />
+        <input type="number" value="${p.total}" min="0" max="99" data-field="total" data-id="${p.id}" placeholder="數量" title="總張數" />
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  container.querySelectorAll('input[data-field]').forEach((inp) => {
+    inp.addEventListener('change', (e) => {
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      const prize = getPrize(id);
+      if (!prize) return;
+      if (field === 'maxValue' || field === 'total') {
+        prize[field] = Math.max(0, parseInt(e.target.value, 10) || 0);
+      } else {
+        prize[field] = e.target.value;
+      }
+      saveState();
+      renderAll();
+    });
+  });
+
+  container.querySelectorAll('input[data-upload]').forEach((inp) => {
+    inp.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const id = e.target.dataset.upload;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const prize = getPrize(id);
+        if (prize) {
+          prize.image = reader.result;
+          saveState();
+          renderAll();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+}
+
+function updateSoundButton() {
+  const btn = document.getElementById('soundToggleBtn');
+  btn.querySelector('.btn-icon').textContent = state.soundOn ? '🔊' : '🔇';
+  btn.querySelector('.btn-label').textContent = state.soundOn ? '音效 ON' : '音效 OFF';
+}
+
+/* ---------- Detail Modal ---------- */
+function openDetailModal(prizeId) {
+  const p = getPrize(prizeId);
+  if (!p) return;
+  const rem = getRemainingByPrize(p.id);
+  const totalRem = state.tickets.filter((t) => !t.opened).length;
+  const pctNum = getRealProbability(p.id);
+  const pct = pctNum > 0 && pctNum < 1 ? pctNum.toFixed(2) : pctNum.toFixed(1);
+
+  document.getElementById('detailImg').src = p.image;
+  const badge = document.getElementById('detailTierBadge');
+  badge.textContent = p.tier;
+  badge.className = `tier-badge ${getTierBadgeClass(p.category)}`;
+  document.getElementById('detailValue').textContent = `最高預估價值 NT$${formatMoney(p.maxValue)}`;
+  document.getElementById('detailStock').textContent = `剩餘 ${rem} / ${p.total}`;
+  document.getElementById('detailName').textContent = p.name;
+  document.getElementById('detailSub').textContent = p.subtitle;
+  document.getElementById('detailDesc').textContent = p.description;
+  document.getElementById('detailOdds').textContent = `即時戰區機率：${pct}%（剩餘 ${rem} 張 / 全戰區剩餘 ${totalRem} 張）`;
+
+  const galEl = document.getElementById('detailGallery');
+  if (Array.isArray(p.gallery) && p.gallery.length) {
+    galEl.innerHTML = '';
+    p.gallery.forEach((g, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `gallery-thumb ${idx === 0 ? 'active' : ''}`;
+      btn.innerHTML = `<img src="${g.image}" alt="${g.label}" /><span>${g.label}</span>`;
+      btn.addEventListener('click', () => {
+        document.getElementById('detailImg').src = g.image;
+        document.getElementById('detailValue').textContent = `此款預估 NT$${formatMoney(g.value)}（最高 NT$${formatMoney(p.maxValue)}）`;
+        galEl.querySelectorAll('.gallery-thumb').forEach((el) => el.classList.toggle('active', el === btn));
+      });
+      galEl.appendChild(btn);
+    });
+    galEl.classList.remove('hidden');
+  } else {
+    galEl.classList.add('hidden');
+    galEl.innerHTML = '';
+  }
+
+  document.getElementById('detailModal').classList.remove('hidden');
+}
+
+/* ---------- Core Draw Execution ---------- */
+const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'L', 'M']);
+
+function executeDraw(count, explicitNumbers = null, options = {}) {
+  const { freeCap = false } = options;
+  const unopened = state.tickets.filter((t) => !t.opened);
+  if (unopened.length === 0) {
+    alert('全戰區空投已全數清台！可從右上角「壽星後台」重置新的一輪！');
+    return;
+  }
+
+  let picked = [];
+  if (explicitNumbers && explicitNumbers.length) {
+    // Manual coordinate pick: draw prize using weighted RNG and swap into the chosen coordinate so 0.2% SP rate applies consistently
+    const availablePool = [...unopened];
+    for (const num of explicitNumbers) {
+      const targetTicket = state.tickets.find((t) => t.number === num && !t.opened);
+      if (!targetTicket || availablePool.length === 0) continue;
+      const chosenPrizeHolder = pickWeightedTicket(availablePool);
+      const tmp = targetTicket.prizeId;
+      targetTicket.prizeId = chosenPrizeHolder.prizeId;
+      chosenPrizeHolder.prizeId = tmp;
+      picked.push(targetTicket);
+      const idx = availablePool.indexOf(targetTicket);
+      if (idx !== -1) availablePool.splice(idx, 1);
+    }
+    selectedTicketNumbers.clear();
+  } else if (freeCap) {
+    // Activity free draw: only draws from H..M (max tier = H); falls back to unopened if H..M exhausted
+    const cappedPool = unopened.filter((t) => FREE_DRAW_ALLOWED_TIERS.has(t.prizeId));
+    const sourcePool = cappedPool.length > 0 ? [...cappedPool] : [...unopened];
+    const take = Math.min(count, sourcePool.length);
+    for (let i = 0; i < take; i++) {
+      const chosen = pickWeightedTicket(sourcePool);
+      picked.push(chosen);
+      sourcePool.splice(sourcePool.indexOf(chosen), 1);
+    }
+  } else {
+    const sourcePool = [...unopened];
+    const take = Math.min(count, sourcePool.length);
+    for (let i = 0; i < take; i++) {
+      const chosen = pickWeightedTicket(sourcePool);
+      picked.push(chosen);
+      sourcePool.splice(sourcePool.indexOf(chosen), 1);
+    }
+  }
+  if (picked.length === 0) return;
+
+  const basePlayer = document.getElementById('playerNameInput').value.trim() || '生日趴特種兵';
+  const player = freeCap ? `${basePlayer}（活動免費抽）` : basePlayer;
+  const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  const batch = picked.map((t) => {
+    t.opened = true;
+    t.player = player;
+    t.time = nowStr;
+    const record = {
+      ticketNumber: t.number,
+      prizeId: t.prizeId,
+      player,
+      time: nowStr
+    };
+    state.history.push(record);
+    return { ticketNumber: t.number, prize: getPrize(t.prizeId), player };
+  });
+
+  // Auto-trigger LAST ONE Bonus Prize if this draw cleared the final ticket!
+  const remainingAfter = state.tickets.filter((t) => !t.opened).length;
+  const lastOnePrize = state.prizes.find((p) => p.isLastOne);
+  if (remainingAfter === 0 && lastOnePrize) {
+    state.history.push({
+      ticketNumber: 'LAST',
+      prizeId: lastOnePrize.id,
+      player,
+      time: nowStr
+    });
+    batch.push({ ticketNumber: 'LAST ONE', prize: lastOnePrize, player, isLastOne: true });
+  }
+
+  saveState();
+  renderAll();
+
+  lastBatch = batch;
+  launchAirdropTheater(batch, false);
+}
+
+/* ==========================================================================
+   4-STAGE CINEMATIC AIRDROP SEQUENCER
+   Stage 1: Flare Gun Aim & Fire
+   Stage 2: Parachute Drop & Ground Impact
+   Stage 3: Crate Auto-Charge & Lid Burst Open
+   Stage 4: Tier-Specific Prize Pop-Out + Confetti + Multi-Loot Tray
+   ========================================================================== */
+function clearAnimTimers() {
+  animTimers.forEach((id) => clearTimeout(id));
+  animTimers = [];
+}
+
+function schedule(fn, ms, token) {
+  const id = setTimeout(() => {
+    if (token === animToken) fn();
+  }, ms);
+  animTimers.push(id);
+}
+
+function getLeadResult(batch) {
+  // Show the highest-value prize in the batch as the cinematic centerpiece!
+  return [...batch].sort((a, b) => b.prize.maxValue - a.prize.maxValue)[0];
+}
+
+function spawnArenaSparkles(category) {
+  const container = document.getElementById('arenaSparkles');
+  container.innerHTML = '';
+  const symbols =
+    category === 'sp' ? ['★', '✦', '✨', '💙', '👑'] :
+    category === 'chiikawa' ? ['★', '♪', '💖', '✨', '☁'] :
+    category === 'curse' ? ['✦', '⚡', '🟣', '👁'] :
+    ['✦', '★', '⚡'];
+
+  const colors =
+    category === 'sp' ? ['#ffd34d', '#6ec6ff', '#ffffff'] :
+    category === 'chiikawa' ? ['#6ec6ff', '#ff8fb1', '#fff3a8'] :
+    category === 'curse' ? ['#a855f7', '#ff6b5e', '#e9d5ff'] :
+    ['#ffd34d', '#f2a900', '#4d8dff'];
+
+  const count = category === 'sp' ? 24 : category === 'chiikawa' ? 18 : 12;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'arena-spark';
+    s.textContent = symbols[i % symbols.length];
+    s.style.color = colors[i % colors.length];
+    s.style.left = `${45 + (Math.random() - 0.5) * 16}%`;
+    s.style.top = `${52 + (Math.random() - 0.5) * 12}%`;
+    s.style.setProperty('--sx', `${(Math.random() - 0.5) * 420}px`);
+    s.style.setProperty('--sy', `${-60 - Math.random() * 240}px`);
+    container.appendChild(s);
+  }
+}
+
+function renderPopCard(result, playAnim = true) {
+  const p = result.prize;
+  const stage = document.getElementById('prizePopStage');
+  stage.className = 'prize-pop-stage';
+  if (playAnim) {
+    // Force reflow so switching items in multi-tray replays animation cleanly
+    void stage.offsetWidth;
+    stage.classList.add(`anim-${p.category}`);
+  }
+  stage.classList.remove('hidden');
+
+  document.getElementById('popCallout').textContent = p.callout || 'AIRDROP CONFIRMED!';
+  document.getElementById('popImg').src = p.image;
+  const badge = document.getElementById('popTierBadge');
+  badge.textContent = p.tier;
+  badge.className = `pop-tier-badge ${getTierBadgeClass(p.category)}`;
+  document.getElementById('popTicketNo').textContent =
+    result.isDemo ? 'DEMO PREVIEW // 預覽動畫' : `AIRDROP #${String(result.ticketNumber).padStart(2, '0')} // ${result.player}`;
+  document.getElementById('popName').textContent = p.name;
+  document.getElementById('popSubtitle').textContent = p.subtitle;
+  document.getElementById('popValue').textContent = `最高預估價值 NT$${formatMoney(p.maxValue)}`;
+  document.getElementById('popFlavor').textContent = p.flavor || '';
+}
+
+function launchAirdropTheater(batch, isDemo = false) {
+  clearAnimTimers();
+  const token = ++animToken;
+  const lead = getLeadResult(batch);
+  const leadPrize = lead.prize;
+
+  const modal = document.getElementById('airdropModal');
+  const arena = document.getElementById('dropArena');
+  const kicker = document.getElementById('airdropPhaseKicker');
+  const title = document.getElementById('airdropStageTitle');
+  const gun = document.getElementById('flareGunActor');
+  const proj = document.getElementById('flareProjectile');
+  const skyBurst = document.getElementById('flareBurstSky');
+  const rig = document.getElementById('crateRig');
+  const chute = document.getElementById('parachuteWrap');
+  const smoke = document.getElementById('crateSmoke');
+  const crate = document.getElementById('crateBox');
+  const lid = document.getElementById('crateLid');
+  const emblem = document.getElementById('crateEmblem');
+  const beam = document.getElementById('arenaBeam');
+  const shock = document.getElementById('arenaShockwave');
+  const flash = document.getElementById('arenaFlash');
+  const popStage = document.getElementById('prizePopStage');
+  const multiTray = document.getElementById('multiLootTray');
+  const footer = document.getElementById('theaterFooter');
+  const skipBtn = document.getElementById('skipAnimBtn');
+
+  // Reset all animation classes cleanly
+  modal.classList.remove('hidden');
+  arena.className = 'drop-arena';
+  gun.className = 'flare-gun-actor';
+  proj.className = 'flare-projectile';
+  skyBurst.className = 'flare-burst-sky';
+  rig.className = 'crate-rig';
+  chute.className = 'parachute-wrap';
+  smoke.className = 'crate-smoke';
+  crate.className = 'crate-box';
+  lid.className = 'crate-lid';
+  emblem.textContent = '?';
+  beam.className = 'arena-beam';
+  shock.className = 'arena-shockwave';
+  flash.className = 'arena-flash';
+  document.getElementById('arenaSparkles').innerHTML = '';
+  popStage.className = 'prize-pop-stage hidden';
+  multiTray.classList.add('hidden');
+  footer.classList.add('hidden');
+  skipBtn.classList.remove('hidden');
+
+  arena.style.setProperty('--beam-color', leadPrize.beamColor || 'rgba(242, 169, 0, 0.85)');
+  arena.style.setProperty('--smoke-color', leadPrize.smokeColor || 'rgba(255, 45, 45, 0.78)');
+
+  const finishReveal = () => {
+    clearAnimTimers();
+    skipBtn.classList.add('hidden');
+    gun.className = 'flare-gun-actor exit';
+    rig.className = 'crate-rig landed';
+    chute.className = 'parachute-wrap detach';
+    lid.className = 'crate-lid lid-fly';
+    crate.className = 'crate-box opened-fade';
+    beam.className = 'arena-beam active';
+
+    kicker.textContent = `PHASE 04 // CARE PACKAGE OPENED (${batch.length}x)`;
+    title.textContent = leadPrize.callout || '空投開箱完成！';
+
+    renderPopCard(lead, true);
+    spawnArenaSparkles(leadPrize.category);
+    SoundFX.playReveal(leadPrize.category);
+
+    // Tier-specific Confetti Celebration!
+    if (leadPrize.category === 'sp') {
+      Confetti.burst(['#ffd34d', '#f2a900', '#6ec6ff', '#ffffff', '#ff8fb1'], 170);
+      setTimeout(() => Confetti.burst(['#ffd34d', '#6ec6ff', '#ffffff'], 110), 320);
+    } else if (leadPrize.category === 'grand') {
+      Confetti.burst(['#f2a900', '#ffd34d', '#ff6b5e', '#ffffff'], 110);
+    } else if (leadPrize.category === 'chiikawa') {
+      Confetti.burst(['#6ec6ff', '#ff8fb1', '#fff3a8', '#ffffff'], 80);
+    } else if (leadPrize.category === 'mid') {
+      Confetti.burst(['#4d8dff', '#6ec6ff', '#ffd34d'], 65);
+    }
+
+    // Multi-draw loot tray
+    if (batch.length > 1) {
+      multiTray.innerHTML = '';
+      batch.forEach((res, idx) => {
+        const card = document.createElement('div');
+        card.className = `loot-mini-card ${res === lead ? 'active' : ''}`;
+        card.innerHTML = `
+          <img src="${res.prize.image}" alt="${res.prize.name}" />
+          <div class="loot-mini-meta">
+            <div class="loot-mini-tier">#${String(res.ticketNumber).padStart(2, '0')} ・ ${res.prize.tier}</div>
+            <div class="loot-mini-name">${res.prize.name}</div>
+            <div class="loot-mini-val">最高 NT$${formatMoney(res.prize.maxValue)}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          multiTray.querySelectorAll('.loot-mini-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          renderPopCard(res, true);
+          SoundFX.playReveal(res.prize.category);
+        });
+        multiTray.appendChild(card);
+      });
+      multiTray.classList.remove('hidden');
+    }
+
+    // Footer summary
+    const totalVal = batch.reduce((s, r) => s + r.prize.maxValue, 0);
+    document.getElementById('revealTotalValue').textContent = `NT$${formatMoney(totalVal)}`;
+    document.getElementById('revealBestBadge').textContent = `最高開出：${leadPrize.tier}（NT$${formatMoney(leadPrize.maxValue)}）`;
+    document.getElementById('drawAgainBtn').classList.toggle('hidden', isDemo || state.tickets.every((t) => t.opened));
+    footer.classList.remove('hidden');
+  };
+
+  skipBtn.onclick = finishReveal;
+  document.getElementById('replayAnimBtn').onclick = () => launchAirdropTheater(batch, isDemo);
+
+  // --- STAGE 1: Flare Gun Aim & Fire (0ms -> 850ms) ---
+  kicker.textContent = 'PHASE 01 // FLARE GUN LAUNCH';
+  title.textContent = batch.length > 1 ? `空投信號槍 ${batch.length} 連發射！` : '空投信號槍發射！';
+  schedule(() => gun.classList.add('aiming'), 60, token);
+  schedule(() => {
+    gun.classList.add('fired');
+    proj.classList.add('launch');
+    arena.classList.add('shake-light');
+    SoundFX.playFlareLaunch();
+  }, 320, token);
+  schedule(() => {
+    skyBurst.classList.add('bloom');
+    gun.classList.add('exit');
+  }, 760, token);
+
+  // --- STAGE 2: Parachute Drop & Landing (950ms -> 2050ms) ---
+  schedule(() => {
+    kicker.textContent = 'PHASE 02 // INCOMING CARE PACKAGE';
+    title.textContent = '空投箱傘降鎖定中...';
+    arena.classList.remove('shake-light');
+    rig.classList.add('descending');
+    smoke.classList.add('smoking');
+  }, 980, token);
+
+  schedule(() => {
+    rig.classList.remove('descending');
+    rig.classList.add('landed');
+    chute.classList.add('detach');
+    shock.classList.add('boom');
+    arena.classList.add('shake-heavy');
+    SoundFX.playCrateLand();
+  }, 2020, token);
+
+  // --- STAGE 3: Auto-Charge & Crate Burst Open (2250ms -> 2900ms) ---
+  schedule(() => {
+    kicker.textContent = 'PHASE 03 // AUTO-UNLOCKING CRATE';
+    title.textContent =
+      leadPrize.category === 'sp' ? '⚠ 偵測到超稀有信號彈能量！！' :
+      leadPrize.category === 'grand' ? '✨ 高價值金色空投箱蓄力中！' :
+      leadPrize.category === 'chiikawa' ? '💙 偵測到超可愛能量反應！' :
+      '空投箱自動開箱中...';
+    arena.classList.remove('shake-heavy');
+    crate.classList.add('charging', `aura-${leadPrize.category}`);
+    emblem.textContent = leadPrize.id;
+    SoundFX.playCrateCharge();
+  }, 2250, token);
+
+  schedule(() => {
+    crate.classList.remove('charging');
+    lid.classList.add('lid-fly');
+    beam.classList.add('active');
+    flash.classList.add('flash-go');
+    arena.classList.add(leadPrize.category === 'sp' || leadPrize.category === 'grand' ? 'shake-heavy' : 'shake-light');
+  }, 2880, token);
+
+  // --- STAGE 4: Tier-Specific Prize Pop-Out (3120ms) ---
+  schedule(() => {
+    finishReveal();
+  }, 3120, token);
+}
+
+/* ---------- Event Listeners ---------- */
+function bindEvents() {
+  // Draw buttons
+  document.getElementById('freeDrawBtn')?.addEventListener('click', () => executeDraw(1, null, { freeCap: true }));
+  document.querySelectorAll('[data-draw]').forEach((btn) => {
+    btn.addEventListener('click', () => executeDraw(parseInt(btn.dataset.draw, 10)));
+  });
+
+  // 83-Ticket Wall toggle & controls
+  document.getElementById('toggleBoardBtn').addEventListener('click', () => {
+    const sec = document.getElementById('ticketWallSection');
+    sec.classList.toggle('hidden');
+    if (!sec.classList.contains('hidden')) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+    selectedTicketNumbers.clear();
+    renderTicketWall();
+  });
+  document.getElementById('openSelectedBtn').addEventListener('click', () => {
+    if (selectedTicketNumbers.size > 0) {
+      executeDraw(selectedTicketNumbers.size, Array.from(selectedTicketNumbers));
+    }
+  });
+
+  // Filter pills
+  document.getElementById('tierFilterPills').addEventListener('click', (e) => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    state.filter = pill.dataset.filter;
+    document.querySelectorAll('#tierFilterPills .pill').forEach((p) => p.classList.toggle('active', p === pill));
+    renderPrizes();
+  });
+
+  // Theater modal controls
+  const closeTheater = () => {
+    clearAnimTimers();
+    animToken++;
+    document.getElementById('airdropModal').classList.add('hidden');
+  };
+  document.getElementById('closeTheaterBtn').addEventListener('click', closeTheater);
+  document.getElementById('finishRevealBtn').addEventListener('click', closeTheater);
+  document.getElementById('drawAgainBtn').addEventListener('click', () => {
+    const count = lastBatch.length || 1;
+    executeDraw(count);
+  });
+
+  // Top-right LAST ONE Hachiware Shrine click -> open detail modal
+  const lastOneHero = document.getElementById('lastOneHeroCard');
+  if (lastOneHero) {
+    lastOneHero.addEventListener('click', () => openDetailModal('LAST_ONE'));
+  }
+
+  // Detail modal
+  const closeDetail = () => document.getElementById('detailModal').classList.add('hidden');
+  document.getElementById('closeDetailBtn').addEventListener('click', closeDetail);
+  document.getElementById('detailBackdrop').addEventListener('click', closeDetail);
+
+  // Sound & Fullscreen
+  document.getElementById('soundToggleBtn').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    saveState();
+    updateSoundButton();
+  });
+  document.getElementById('fullscreenBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+
+  // Drawers
+  const histDrawer = document.getElementById('historyDrawer');
+  const adminDrawer = document.getElementById('adminDrawer');
+  document.getElementById('historyToggleBtn').addEventListener('click', () => {
+    adminDrawer.classList.add('hidden');
+    histDrawer.classList.toggle('hidden');
+  });
+  document.getElementById('closeHistoryBtn').addEventListener('click', () => histDrawer.classList.add('hidden'));
+  document.getElementById('adminToggleBtn').addEventListener('click', () => {
+    histDrawer.classList.add('hidden');
+    adminDrawer.classList.toggle('hidden');
+  });
+  document.getElementById('closeAdminBtn').addEventListener('click', () => adminDrawer.classList.add('hidden'));
+
+  // History actions
+  document.getElementById('undoLastBtn').addEventListener('click', () => {
+    const last = state.history.pop();
+    if (!last) return;
+    const t = state.tickets.find((x) => x.number === last.ticketNumber);
+    if (t) {
+      t.opened = false;
+      t.player = '';
+      t.time = '';
+    }
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('exportLogBtn').addEventListener('click', () => {
+    const lines = state.history.map((h, i) => {
+      const p = getPrize(h.prizeId);
+      return `${i + 1}. [${h.time}] #${String(h.ticketNumber).padStart(2, '0')} ${h.player} -> ${p.tier} ${p.name} (最高預估 NT$${p.maxValue})`;
+    });
+    const blob = new Blob([lines.join('\n') || '尚無開獎紀錄'], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gary35-airdrop-kuji-log.txt';
+    a.click();
+  });
+
+  // Admin actions
+  const runDemo = (prizeId) => {
+    adminDrawer.classList.add('hidden');
+    const p = getPrize(prizeId);
+    if (p) launchAirdropTheater([{ ticketNumber: 35, prize: p, player: '壽星預覽', isDemo: true }], true);
+  };
+  document.getElementById('demoSpBtn').addEventListener('click', () => runDemo('LAST_ONE'));
+  document.getElementById('demoGrandBtn').addEventListener('click', () => runDemo('SP1'));
+  document.getElementById('demoChiikawaBtn').addEventListener('click', () => runDemo('G'));
+
+  document.getElementById('resetPoolBtn').addEventListener('click', () => {
+    if (!confirm('確定要重置全部空投籤並重新洗籤嗎？（開獎紀錄將會清空）')) return;
+    selectedTicketNumbers.clear();
+    state.tickets = buildFreshTickets(state.prizes);
+    state.history = [];
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
+    if (!confirm('確定要恢復預設獎品與全部 83 抽嗎？')) return;
+    selectedTicketNumbers.clear();
+    state.prizes = structuredClone(DEFAULT_PRIZES);
+    state.tickets = buildFreshTickets(state.prizes);
+    state.history = [];
+    saveState();
+    renderAll();
+  });
+}
+
+/* ---------- Boot ---------- */
+window.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true, passive: true });
+loadState();
+initEmbers();
+bindEvents();
+renderAll();

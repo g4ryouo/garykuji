@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d0f" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gary 35th 空投賞" />
+  <title>Gary's 35th Birthday｜空投一番賞</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 2026bd.shiuverse.com Matching Tactical Layers -->
+  <div class="radar-grid" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div id="emberField" class="ember-field" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Tactical HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        <span>CARE PACKAGE // LIVE</span>
+      </div>
+      <div class="brand-title">
+        <span class="brand-sub">2026BD.SHIUVERSE.COM // AGE 35 SPECIAL DROP</span>
+        <h1>GARY'S 35TH BIRTHDAY <span class="accent-gold">空投一番賞</span></h1>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="soundToggleBtn" class="hud-btn" type="button" title="開關音效">
+        <span class="btn-icon">🔊</span>
+        <span class="btn-label">音效 ON</span>
+      </button>
+      <button id="fullscreenBtn" class="hud-btn" type="button" title="派對全螢幕">
+        <span class="btn-icon">⛶</span>
+        <span class="btn-label">全螢幕</span>
+      </button>
+      <button id="historyToggleBtn" class="hud-btn" type="button" title="開獎紀錄">
+        <span class="btn-icon">📋</span>
+        <span class="btn-label">戰績 <b id="historyCountBadge">0</b></span>
+      </button>
+      <button id="adminToggleBtn" class="hud-btn hud-btn-warn" type="button" title="壽星管理後台">
+        <span class="btn-icon">⚙</span>
+        <span class="btn-label">壽星後台</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Hero Telemetry & Flare Gun Launch Dock -->
+    <section class="hero-panel hud-frame">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+      <div class="hazard-strip"></div>
+
+      <div class="hero-content hero-with-lastone">
+        <div class="hero-left-col">
+          <div class="hero-copy">
+            <div class="mission-tag">AIRDROP // 生日趴專屬空投補給行動</div>
+            <h2>擊發信號槍，召喚你的<span class="accent-gold">專屬空投一番賞</span></h2>
+            <p class="hero-desc">
+              全戰區共 <b>121 抽</b>（實物庫存全開，另加碼 <b>LAST ONE 最後賞</b>）！每一發都將發射空投信號槍、傘降空投箱並自動爆箱——搶下 <b>壽屋 1/7 黑魔導女孩</b>、<b>京城之霜美肌組</b>、<b>JOJO / 城之內黏土人 / 排球 / 奇犽</b>，抽完最後一抽直接免費抱走右上角 <b>超大小八娃娃</b>！
+            </p>
+          </div>
+
+          <div class="telemetry-grid telemetry-4col">
+            <div class="tele-card">
+              <span class="tele-label">剩餘空投數</span>
+              <div class="tele-value"><span id="statRemaining">121</span><small> / <span id="statTotal">121</span></small></div>
+              <div class="tele-bar"><div id="statProgress" class="tele-bar-fill" style="width: 100%"></div></div>
+            </div>
+            <div class="tele-card tele-card-gold">
+              <span class="tele-label">SP ＆ A～F 頂級大獎</span>
+              <div class="tele-value"><span id="statGrandLeft">8</span><small> / <span id="statGrandTotal">8</span></small></div>
+              <div id="spStatusTag" class="tele-sub">👑 最後賞：距清台 121 抽</div>
+            </div>
+            <div class="tele-card">
+              <span class="tele-label">即時大獎開出率</span>
+              <div class="tele-value accent-zone"><span id="statGrandRate">7.0%</span></div>
+              <div class="tele-sub">含 G～J 公仔娃娃：<b id="statFigureRate">21.7%</b></div>
+            </div>
+            <div class="tele-card">
+              <span class="tele-label">戰區剩餘最高總值</span>
+              <div class="tele-value accent-gold">NT$<span id="statPoolValue">35,400</span></div>
+              <div class="tele-sub">依最高預估市價即時計算</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Top-Right One-of-a-Kind LAST ONE Hachiware Shrine -->
+        <aside id="lastOneHeroCard" class="lastone-shrine" role="button" tabindex="0" title="點擊查看 LAST ONE 最後賞詳情">
+          <div class="lastone-ribbon">👑 LAST ONE 最後賞</div>
+          <div class="lastone-halo">
+            <img src="./assets/prize-sp-hachiware.jpg" alt="ちいかわ 小八滿滿賞 A 賞 超 BIG 娃娃" />
+          </div>
+          <div class="lastone-meta">
+            <div class="lastone-kicker">ONLY ONE IN THE ZONE // 清台免費抱走</div>
+            <h3>超 BIG 小八娃娃（要拍囉—！！！）</h3>
+            <div class="lastone-pills">
+              <span class="value-chip">最高預估 NT$3,200</span>
+              <span id="lastOneCountdownPill" class="lastone-cd-pill">距清台 121 抽</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Flare Gun Launch Controls (No Pricing!) -->
+      <div class="command-dock">
+        <div class="challenger-box">
+          <label for="playerNameInput">PLAYER TAG // 挑戰者代號</label>
+          <input id="playerNameInput" type="text" maxlength="20" autocapitalize="none" autocorrect="off" enterkeyhint="done" placeholder="輸入名字（選填，如：阿明）" />
+        </div>
+
+        <div class="draw-buttons">
+          <button id="freeDrawBtn" class="draw-btn draw-btn-free" type="button">
+            <span class="draw-btn-tag">MISSION REWARD</span>
+            <span class="draw-btn-main">🎁 活動免費抽 ×1</span>
+          </button>
+          <button class="draw-btn draw-btn-gold" data-draw="1" type="button">
+            <span class="draw-btn-tag">FLARE SHOT ×1</span>
+            <span class="draw-btn-main">🔫 擊發空投槍 ×1</span>
+          </button>
+          <button class="draw-btn draw-btn-primary" data-draw="3" type="button">
+            <span class="draw-btn-tag">TRIPLE FLARE ×3</span>
+            <span class="draw-btn-main">🔥 三連空投 ×3</span>
+          </button>
+          <button class="draw-btn draw-btn-red" data-draw="5" type="button">
+            <span class="draw-btn-tag">SQUAD SALVO ×5</span>
+            <span class="draw-btn-main">💥 五連空投 ×5</span>
+          </button>
+          <button id="toggleBoardBtn" class="draw-btn draw-btn-outline" type="button">
+            <span class="draw-btn-tag">COORDINATE PICK</span>
+            <span class="draw-btn-main">🎯 121 號座標手選</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible 83-Ticket Interactive Tactical Matrix -->
+    <section id="ticketWallSection" class="ticket-wall-section hud-frame hidden">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">DROP ZONE MATRIX // 121 COORDINATES</span>
+          <h3>121 號空投座標牆 <small>點選想要的編號，指定該座標召喚空投箱！</small></h3>
+        </div>
+        <div class="wall-controls">
+          <span class="selected-counter">已鎖定 <b id="selectedCount">0</b> 個座標</span>
+          <button id="clearSelectionBtn" class="mini-btn" type="button">清除鎖定</button>
+          <button id="openSelectedBtn" class="mini-btn mini-btn-gold" type="button" disabled>🔫 擊發空投槍</button>
+        </div>
+      </div>
+      <div id="ticketWallGrid" class="ticket-wall-grid"></div>
+    </section>
+
+    <!-- Prize Manifest (Strictly Sorted by Highest Estimated Value) -->
+    <section class="prizes-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">PACKAGE CONTENTS // SORTED BY MAX VALUE</span>
+          <h3>空投戰利品清單 <small>嚴格依最高預估價值由高至低排列・點擊卡片看詳情</small></h3>
+        </div>
+        <div class="filter-pills" id="tierFilterPills">
+          <button class="pill active" data-filter="all" type="button">全部補給</button>
+          <button class="pill" data-filter="grand" type="button">SP ＆ A～F 大獎</button>
+          <button class="pill" data-filter="mid" type="button">G～K 聯名・景品・娃娃</button>
+          <button class="pill" data-filter="small" type="button">L～M 補給小獎</button>
+        </div>
+      </div>
+
+      <!-- Top 3 VIP Spotlight (SP-1 + SP-2 + LAST ONE) -->
+      <div id="spSpotlightMount" class="sp-spotlight-mount"></div>
+
+      <!-- A-F Grand Grid (3x2 Full) -->
+      <div id="prizeGrid" class="prize-grid"></div>
+
+      <!-- G-J Supply Grid (2x2 Full) -->
+      <div id="prizeSupplyGrid" class="prize-supply-grid"></div>
+    </section>
+  </main>
+
+  <!-- Cinematic Flare Gun -> Parachute Drop -> Auto-Open Crate -> Prize Pop Modal -->
+  <div id="airdropModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="airdropStageTitle">
+    <div class="modal-backdrop"></div>
+    <div class="airdrop-theater hud-frame" id="airdropTheater">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+
+      <div class="theater-top">
+        <div>
+          <span id="airdropPhaseKicker" class="section-kicker">PHASE 01 // FLARE GUN LAUNCH</span>
+          <h2 id="airdropStageTitle">信號槍擊發中...</h2>
+        </div>
+        <div class="theater-top-actions">
+          <button id="skipAnimBtn" class="mini-btn" type="button">⏭ 跳過動畫</button>
+          <button id="closeTheaterBtn" class="mini-btn" type="button">✕ 關閉</button>
+        </div>
+      </div>
+
+      <!-- Sky & Drop Zone Stage -->
+      <div id="dropArena" class="drop-arena">
+        <div class="arena-sky"></div>
+        <div class="arena-radar-ring"></div>
+        <div class="arena-horizon"></div>
+        <div id="arenaBeam" class="arena-beam"></div>
+        <div id="arenaShockwave" class="arena-shockwave"></div>
+        <div id="arenaFlash" class="arena-flash"></div>
+        <div id="arenaSparkles" class="arena-sparkles"></div>
+
+        <!-- Phase 1: Flare Gun & Projectile -->
+        <div id="flareSequence" class="flare-sequence">
+          <div id="flareProjectile" class="flare-projectile">
+            <div class="flare-head"></div>
+            <div class="flare-tail"></div>
+          </div>
+          <div id="flareBurstSky" class="flare-burst-sky"></div>
+          <div id="flareGunActor" class="flare-gun-actor" aria-hidden="true">
+            <!-- Tactical Flare Gun SVG -->
+            <svg viewBox="0 0 180 120" class="flare-gun-svg">
+              <defs>
+                <linearGradient id="gunRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ff5a4f" />
+                  <stop offset="100%" stop-color="#b81d18" />
+                </linearGradient>
+                <linearGradient id="gunMetal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4b5563" />
+                  <stop offset="100%" stop-color="#1f2937" />
+                </linearGradient>
+              </defs>
+              <!-- Barrel -->
+              <rect x="64" y="24" width="94" height="24" rx="4" fill="url(#gunRed)" stroke="#ffd34d" stroke-width="2" />
+              <rect x="148" y="21" width="12" height="30" rx="2" fill="#f2a900" />
+              <!-- Receiver -->
+              <path d="M40 28 H76 V62 H44 Z" fill="url(#gunMetal)" stroke="#9ca3af" stroke-width="1.5" />
+              <!-- Grip -->
+              <path d="M46 58 L30 106 L54 110 L68 62 Z" fill="#181b20" stroke="#4b5563" stroke-width="2" />
+              <!-- Trigger Guard -->
+              <path d="M68 62 Q86 68 78 82 L60 78" fill="none" stroke="#9ca3af" stroke-width="3" />
+              <!-- Muzzle Flash -->
+              <polygon id="muzzleFlash" class="muzzle-flash" points="160,36 178,18 172,34 180,36 172,40 178,54" fill="#ffd34d" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Phase 2 & 3: Parachute + PUBG Care Package Crate -->
+        <div id="crateRig" class="crate-rig">
+          <!-- Parachute SVG -->
+          <div id="parachuteWrap" class="parachute-wrap">
+            <svg viewBox="0 0 180 110" class="parachute-svg">
+              <path d="M12 64 C18 8, 162 8, 168 64 Q142 54 126 64 Q108 54 90 64 Q72 54 54 64 Q36 54 12 64 Z" fill="#f4f1e6" stroke="#f2a900" stroke-width="2.5" />
+              <path d="M54 64 C58 18, 122 18, 126 64" fill="none" stroke="#ff2d2d" stroke-width="2.5" opacity="0.85" />
+              <line x1="20" y1="64" x2="72" y2="108" stroke="#cbd5e1" stroke-width="1.5" opacity="0.7" />
+              <line x1="56" y1="64" x2="80" y2="108" stroke="#cbd5e1" stroke-width="1.5" opacity="0.7" />
+              <line x1="124" y1="64" x2="100" y2="108" stroke="#cbd5e1" stroke-width="1.5" opacity="0.7" />
+              <line x1="160" y1="64" x2="108" y2="108" stroke="#cbd5e1" stroke-width="1.5" opacity="0.7" />
+            </svg>
+          </div>
+
+          <!-- Crate Smoke Plume -->
+          <div id="crateSmoke" class="crate-smoke"></div>
+
+          <!-- PUBG Care Package Crate -->
+          <div id="crateBox" class="crate-box">
+            <div id="crateLid" class="crate-lid">
+              <span class="lid-stripe"></span>
+              <span class="lid-tag">AIRDROP // 35TH</span>
+            </div>
+            <div class="crate-body">
+              <div class="crate-tarp"></div>
+              <div class="crate-cross-v"></div>
+              <div class="crate-cross-h"></div>
+              <div class="crate-emblem" id="crateEmblem">?</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 4: Popped-Out Prize Showcase (Single or Lead Highlight) -->
+        <div id="prizePopStage" class="prize-pop-stage hidden">
+          <div id="popSunburst" class="pop-sunburst"></div>
+          <div id="popCallout" class="pop-callout">WINNER WINNER!</div>
+          <div id="popCard" class="pop-card">
+            <div class="pop-img-wrap">
+              <img id="popImg" src="" alt="" />
+              <span id="popTierBadge" class="pop-tier-badge">SP 賞</span>
+            </div>
+            <div class="pop-info">
+              <div id="popTicketNo" class="pop-ticket-no">AIRDROP #01</div>
+              <h3 id="popName"></h3>
+              <p id="popSubtitle"></p>
+              <div class="pop-value-row">
+                <span id="popValue" class="value-chip value-chip-lg">最高預估價值 NT$3,200</span>
+                <span id="popFlavor" class="pop-flavor"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-draw Loot Tray (shown when 3x / 5x or multiple selected) -->
+      <div id="multiLootTray" class="multi-loot-tray hidden"></div>
+
+      <!-- Footer Summary & Actions -->
+      <div id="theaterFooter" class="theater-footer hidden">
+        <div class="summary-stats">
+          <span>本次空投最高總估值：<b id="revealTotalValue" class="accent-gold">NT$0</b></span>
+          <span id="revealBestBadge" class="summary-best"></span>
+        </div>
+        <div class="summary-actions">
+          <button id="replayAnimBtn" class="mini-btn" type="button">🔁 重播開箱</button>
+          <button id="drawAgainBtn" class="draw-btn draw-btn-gold" type="button">🔫 再發一槍！</button>
+          <button id="finishRevealBtn" class="draw-btn draw-btn-outline" type="button">返回戰場</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prize Detail Lightbox Modal -->
+  <div id="detailModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="detailBackdrop"></div>
+    <div class="detail-card hud-frame">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+      <button id="closeDetailBtn" class="close-x" type="button" aria-label="關閉">✕</button>
+      <div class="detail-media">
+        <img id="detailImg" src="" alt="" />
+        <span id="detailTierBadge" class="tier-badge"></span>
+      </div>
+      <div class="detail-body">
+        <div class="detail-value-row">
+          <span class="value-chip" id="detailValue"></span>
+          <span class="stock-chip" id="detailStock"></span>
+        </div>
+        <h3 id="detailName"></h3>
+        <p id="detailSub" class="detail-sub"></p>
+        <p id="detailDesc" class="detail-desc"></p>
+        <div id="detailGallery" class="detail-gallery hidden"></div>
+        <div id="detailOdds" class="detail-odds"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Slide-over Drawer -->
+  <aside id="historyDrawer" class="drawer hidden" aria-label="開獎紀錄">
+    <div class="drawer-header">
+      <div>
+        <span class="section-kicker">COMBAT LOG</span>
+        <h3>空投戰績紀錄</h3>
+      </div>
+      <button id="closeHistoryBtn" class="close-x" type="button">✕</button>
+    </div>
+    <div class="drawer-toolbar">
+      <button id="undoLastBtn" class="mini-btn" type="button">↩ 復原上一抽</button>
+      <button id="exportLogBtn" class="mini-btn" type="button">⬇ 匯出紀錄</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </aside>
+
+  <!-- Host Admin Slide-over Drawer -->
+  <aside id="adminDrawer" class="drawer drawer-wide hidden" aria-label="壽星後台管理">
+    <div class="drawer-header">
+      <div>
+        <span class="section-kicker">HOST COMMAND CENTER</span>
+        <h3>壽星專屬後台</h3>
+      </div>
+      <button id="closeAdminBtn" class="close-x" type="button">✕</button>
+    </div>
+
+    <div class="admin-actions-bar">
+      <button id="demoSpBtn" class="mini-btn mini-btn-gold" type="button">👑 試放最後賞小八動畫</button>
+      <button id="demoGrandBtn" class="mini-btn" type="button">✨ 試放 SP-1 黑魔導女孩</button>
+      <button id="demoChiikawaBtn" class="mini-btn" type="button">💙 試放 G 賞三麗鷗吉伊</button>
+      <button id="resetPoolBtn" class="mini-btn mini-btn-danger" type="button">🔄 重置全部 121 抽並重新洗籤</button>
+      <button id="restoreDefaultBtn" class="mini-btn" type="button">恢復預設獎品</button>
+    </div>
+
+    <p class="admin-hint">
+      可即時修改獎品名稱、最高預估價值、總數量，或點擊「更換圖片」上傳照片（自動儲存在本機瀏覽器，重整不遺失）。修改數量後請按「重置並重新洗籤」生效。
+    </p>
+
+    <div id="adminPrizeList" class="admin-prize-list"></div>
+  </aside>
+
+  <script src="./app.js"></script>
+</body>
+</html>
