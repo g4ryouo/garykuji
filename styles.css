@@ -750,11 +750,29 @@ input, textarea, select {
 }
 
 .draw-buttons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   flex: 1;
-  justify-content: flex-end;
+  width: 100%;
+}
+
+.draw-buttons #freeDrawBtn {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 12px 20px;
+}
+
+.draw-buttons #freeDrawBtn .draw-btn-main {
+  font-size: 18px;
+}
+
+.draw-buttons #freeDrawBtn .draw-btn-price {
+  margin-top: 0;
+  font-size: 24px;
 }
 
 .draw-btn {
@@ -763,8 +781,9 @@ input, textarea, select {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 142px;
-  padding: 10px 18px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px 12px;
   border-radius: 4px;
   border: 1px solid transparent;
   cursor: pointer;
