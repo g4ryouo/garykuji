@@ -8,30 +8,34 @@ const STORAGE_KEY = 'gary35_pubg_kuji_v18';
 const SP_TICKET_WEIGHT = 0.239;
 
 const CHALLENGERS = [
-  { nick: 'Mathew', real: '梁廷達' },
-  { nick: 'ZOD', real: '張博誠' },
-  { nick: 'Andy', real: 'Andy Tsai' },
-  { nick: 'Anne', real: '宋安妮' },
-  { nick: 'Hayes', real: '蔡宇軒' },
-  { nick: '宏彬', real: '' },
-  { nick: 'KaiKai', real: '許庭愷' },
-  { nick: '承儒', real: '吳承儒' },
-  { nick: '👑 旭寶', real: '陳冠旭・壽星' },
-  { nick: 'Connie', real: '邱郁庭' },
-  { nick: 'Mike', real: '' },
-  { nick: 'Koning', real: '' },
-  { nick: '二哈', real: '吳政霆' },
-  { nick: '烏龍', real: '莊子鈞' },
-  { nick: 'Nicky', real: 'Nicky Pacl' },
-  { nick: '小恩', real: '' },
-  { nick: '凱爾', real: '' },
-  { nick: 'Emily', real: '' },
-  { nick: '尚尚', real: '' },
-  { nick: 'Cindy', real: '柳昕逸' },
-  { nick: '濱濱', real: '周澗濱' },
-  { nick: 'Lyla', real: '楊雅琍' },
-  { nick: 'Danny', real: '' }
+  // IMBA (1, 3, 4, 5, 10, 11, 12, 15, 18, 20)
+  { nick: 'Mathew', real: '梁廷達', group: 'imba' },
+  { nick: 'Andy', real: 'Andy Tsai', group: 'imba' },
+  { nick: 'Anne', real: '宋安妮', group: 'imba' },
+  { nick: 'Hayes', real: '蔡宇軒', group: 'imba' },
+  { nick: 'Connie', real: '邱郁庭', group: 'imba' },
+  { nick: 'Mike', real: '', group: 'imba' },
+  { nick: 'Koning', real: '', group: 'imba' },
+  { nick: 'Nicky', real: 'Nicky Pacl', group: 'imba' },
+  { nick: 'Emily', real: '', group: 'imba' },
+  { nick: 'Cindy', real: '柳昕逸', group: 'imba' },
+  // 麻吉們 (2, 6, 7, 8, 9, 13, 14, 16, 17, 19, 21, 22, 23)
+  { nick: 'ZOD', real: '張博誠', group: 'maji' },
+  { nick: '宏彬', real: '', group: 'maji' },
+  { nick: 'KaiKai', real: '許庭愷', group: 'maji' },
+  { nick: '承儒', real: '吳承儒', group: 'maji' },
+  { nick: '👑 旭寶', real: '陳冠旭・壽星', group: 'maji' },
+  { nick: '二哈', real: '吳政霆', group: 'maji' },
+  { nick: '烏龍', real: '莊子鈞', group: 'maji' },
+  { nick: '小恩', real: '', group: 'maji' },
+  { nick: '凱爾', real: '', group: 'maji' },
+  { nick: '尚尚', real: '', group: 'maji' },
+  { nick: '濱濱', real: '周澗濱', group: 'maji' },
+  { nick: 'Lyla', real: '楊雅琍', group: 'maji' },
+  { nick: 'Danny', real: '', group: 'maji' }
 ];
+
+let challengerGroupFilter = 'all';
 
 const DEFAULT_PRIZES = [
   {
@@ -652,30 +656,47 @@ function getPlayerDrawStats(nick) {
 }
 
 function renderChallengerGrid() {
-  const grid = document.getElementById('challengerGrid');
+  const wrap = document.getElementById('challengerGrid');
   const inp = document.getElementById('playerNameInput');
-  if (!grid || !inp) return;
+  if (!wrap || !inp) return;
   const current = inp.value;
-  grid.innerHTML = '';
+  wrap.innerHTML = '';
 
-  CHALLENGERS.forEach((c) => {
-    const stats = getPlayerDrawStats(c.nick);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `player-chip ${current === c.nick ? 'selected' : ''} ${stats.total >= 5 ? 'done-5' : ''}`;
-    btn.innerHTML = `
-      <div class="player-chip-top">
-        <span class="player-chip-nick">${c.nick}</span>
-        <span class="player-chip-cnt">${stats.total}/5</span>
-      </div>
-      ${c.real ? `<span class="player-chip-real">${c.real}</span>` : ''}
-    `;
-    btn.addEventListener('click', () => {
-      inp.value = c.nick;
-      document.getElementById('challengerModal').classList.add('hidden');
-      updatePlayerDrawBadge();
+  const groups = [
+    { key: 'imba', label: '🎓 IMBA（10 人）', cls: 'group-imba' },
+    { key: 'maji', label: '🍻 麻吉們（13 人）', cls: 'group-maji' }
+  ];
+
+  groups.forEach((grp) => {
+    if (challengerGroupFilter !== 'all' && challengerGroupFilter !== grp.key) return;
+    const members = CHALLENGERS.filter((c) => c.group === grp.key);
+    const sec = document.createElement('div');
+    sec.innerHTML = `<div class="challenger-group-title ${grp.cls}">${grp.label}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'challenger-grid';
+
+    members.forEach((c) => {
+      const stats = getPlayerDrawStats(c.nick);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `player-chip ${current === c.nick ? 'selected' : ''} ${stats.total >= 5 ? 'done-5' : ''}`;
+      btn.innerHTML = `
+        <div class="player-chip-top">
+          <span class="player-chip-nick">${c.nick}</span>
+          <span class="player-chip-cnt">${stats.total}/5</span>
+        </div>
+        ${c.real ? `<span class="player-chip-real">${c.real}</span>` : ''}
+      `;
+      btn.addEventListener('click', () => {
+        inp.value = c.nick;
+        document.getElementById('challengerModal').classList.add('hidden');
+        updatePlayerDrawBadge();
+      });
+      grid.appendChild(btn);
     });
-    grid.appendChild(btn);
+
+    sec.appendChild(grid);
+    wrap.appendChild(sec);
   });
 }
 
@@ -684,11 +705,21 @@ function initChallengerSelect() {
   const modal = document.getElementById('challengerModal');
   const closeBtn = document.getElementById('closeChallengerModalBtn');
   const backdrop = document.getElementById('challengerBackdrop');
+  const tabs = document.getElementById('challengerGroupTabs');
 
   if (openBtn && modal) {
     openBtn.addEventListener('click', () => {
       renderChallengerGrid();
       modal.classList.remove('hidden');
+    });
+  }
+  if (tabs) {
+    tabs.addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill');
+      if (!pill) return;
+      challengerGroupFilter = pill.dataset.group;
+      tabs.querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p === pill));
+      renderChallengerGrid();
     });
   }
   const close = () => modal?.classList.add('hidden');

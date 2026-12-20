@@ -625,8 +625,43 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-bottom: 14px;
-  padding-right: 36px;
+  padding-right: 40px;
+}
+
+.challenger-group-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.challenger-groups-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 74dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.challenger-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-tac);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--color-pubg-light);
+  margin: 0 0 8px;
+  padding-left: 8px;
+  border-left: 3px solid var(--color-pubg);
+}
+
+.challenger-group-title.group-imba {
+  color: #8fd6ff;
+  border-left-color: var(--color-zone);
 }
 
 .challenger-modal-head h3 {
