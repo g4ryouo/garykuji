@@ -649,9 +649,9 @@ function initEmbers() {
 
 function getPlayerDrawStats(nick) {
   const draws = state.history.filter(
-    (h) => h.ticketNumber !== 'LAST' && (h.player === nick || h.player === `${nick}（活動免費抽）`)
+    (h) => h.ticketNumber !== 'LAST' && (h.player === nick || h.player === `${nick}（入場免費抽）` || h.player === `${nick}（活動免費抽）`)
   );
-  const free = draws.filter((h) => h.player.includes('活動免費抽')).length;
+  const free = draws.filter((h) => h.player.includes('免費抽')).length;
   return { total: draws.length, free };
 }
 
@@ -1124,7 +1124,7 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
   if (picked.length === 0) return;
 
   const basePlayer = document.getElementById('playerNameInput').value.trim() || '生日趴特種兵';
-  const player = freeCap ? `${basePlayer}（活動免費抽）` : basePlayer;
+  const player = freeCap ? `${basePlayer}（入場免費抽）` : basePlayer;
   const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   const batch = picked.map((t) => {
