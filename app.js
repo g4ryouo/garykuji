@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v20';
+const STORAGE_KEY = 'gary35_pubg_kuji_v21';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -346,14 +346,14 @@ const DEFAULT_PRIZES = [
     total: 2,
     category: 'chiikawa',
     contain: true,
-    image: './assets/prize-mom-mix.jpg',
+    image: './assets/prize-mom-mix.jpg?v=2',
     callout: 'MOM SPONSORED SPECIAL DROP ♥',
     flavor: '💖 感謝媽咪贊助！實用又可愛帶回家！',
     beamColor: 'rgba(255, 143, 177, 0.88)',
     smokeColor: 'rgba(255, 211, 77, 0.8)',
     gallery: [
-      { label: '唐舖子 Sweet day 禮盒', value: 499, image: './assets/prize-mom-tang.jpg' },
-      { label: '維尼 100週年陶瓷盤', value: 250, image: './assets/prize-mom-pooh.jpg' }
+      { label: '唐舖子 Sweet day 禮盒', value: 499, image: './assets/prize-mom-tang.jpg?v=2' },
+      { label: '維尼 100週年陶瓷盤', value: 250, image: './assets/prize-mom-pooh.jpg?v=2' }
     ]
   }
 ];
