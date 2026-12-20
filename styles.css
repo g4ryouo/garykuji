@@ -823,6 +823,11 @@ input, textarea, select {
   color: #0b0d0f;
 }
 
+.price-deal-free {
+  background: #062118;
+  color: #6ee7b7;
+}
+
 .draw-btn-free {
   background: linear-gradient(135deg, #059669, #34d399);
   color: #062118;
