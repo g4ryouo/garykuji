@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v19';
+const STORAGE_KEY = 'gary35_pubg_kuji_v20';
 // Weight for each SP ticket so at 150 full pool (148 normal + 2 SP), each SP is exactly 0.20% (0.297 / 148.594)
 const SP_TICKET_WEIGHT = 0.297;
 
@@ -326,15 +326,35 @@ const DEFAULT_PRIZES = [
     description: '壽星 35 歲 PUBG 主題生日趴限定私藏周邊！買不到的情懷與戰場榮耀——最高預估價值：無價 😂',
     maxValue: 0,
     customValueText: '無價',
-    total: 29,
+    total: 27,
     category: 'small',
-    wideCard: true,
+    wideCard: false,
     contain: false,
     image: './assets/prize-n-pubg.svg',
     callout: 'WINNER WINNER! PRICELESS PUBG LOOT!',
     flavor: '🍳 大吉大利！無價的 PUBG 戰術周邊 GET 😂',
     beamColor: 'rgba(242, 169, 0, 0.72)',
     smokeColor: 'rgba(242, 169, 0, 0.65)'
+  },
+  {
+    id: 'O',
+    tier: '媽咪賞',
+    name: '媽咪愛心贊助賞（唐舖子禮盒 ／ 維尼100週年陶瓷盤）',
+    subtitle: '唐舖子 TANG SHOP 粉色伴手禮盒 ／ 迪士尼小熊維尼 100週年造型陶瓷盤（各 1 個）',
+    description: '壽星媽媽愛心加碼贊助！內含唐舖子粉色 Sweet day 禮盒（預估市價約 NT$499）與 7-ELEVEN 小熊維尼 100週年紀念限定款造型陶瓷盤（活動價 NT$149，轉售最高約 NT$250），共 2 個先抽先選！',
+    maxValue: 499,
+    total: 2,
+    category: 'chiikawa',
+    contain: true,
+    image: './assets/prize-mom-mix.jpg',
+    callout: 'MOM SPONSORED SPECIAL DROP ♥',
+    flavor: '💖 感謝媽咪贊助！實用又可愛帶回家！',
+    beamColor: 'rgba(255, 143, 177, 0.88)',
+    smokeColor: 'rgba(255, 211, 77, 0.8)',
+    gallery: [
+      { label: '唐舖子 Sweet day 禮盒', value: 499, image: './assets/prize-mom-tang.jpg' },
+      { label: '維尼 100週年陶瓷盤', value: 250, image: './assets/prize-mom-pooh.jpg' }
+    ]
   }
 ];
 
@@ -916,7 +936,7 @@ function renderPrizes() {
       </div>
     `;
     card.addEventListener('click', () => openDetailModal(p.id));
-    if (supplyGrid && ['J', 'K', 'L', 'M', 'N'].includes(p.id)) {
+    if (supplyGrid && ['J', 'K', 'L', 'M', 'N', 'O'].includes(p.id)) {
       supplyGrid.appendChild(card);
     } else {
       grid.appendChild(card);
@@ -1099,7 +1119,7 @@ function openDetailModal(prizeId) {
 }
 
 /* ---------- Core Draw Execution ---------- */
-const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'L', 'M', 'N']);
+const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O']);
 
 function executeDraw(count, explicitNumbers = null, options = {}) {
   const { freeCap = false } = options;
