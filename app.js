@@ -1246,6 +1246,20 @@ function updatePlayerDrawBadge() {
   const paid = Math.max(0, stats.total - stats.free);
   badge.textContent = `${stats.free > 0 ? '免費✓' : '免費未抽'} ｜ 付費 ${paid} 抽`;
   badge.classList.remove('hidden');
+  updateFreeDrawButton();
+}
+
+function updateFreeDrawButton() {
+  const btn = document.getElementById('freeDrawBtn');
+  const inp = document.getElementById('playerNameInput');
+  if (!btn || !inp) return;
+  const nick = inp.value.trim();
+  const stats = nick ? getPlayerDrawStats(nick) : { free: 0 };
+  const eligible = !!nick && stats.free === 0 && state.tickets.some((ticket) => !ticket.opened);
+  btn.disabled = !eligible;
+  btn.title = !nick ? '請先選擇尚未免費抽過的挑戰者' : stats.free > 0 ? '此挑戰者已使用過免費抽' : '此挑戰者可使用入場免費抽';
+  const label = btn.querySelector('.draw-btn-price');
+  if (label) label.innerHTML = eligible ? 'FREE <em class="price-deal price-deal-free">可抽</em>' : 'FREE <em class="price-deal price-deal-free">需選未抽者</em>';
 }
 
 /* ---------- Render All UI ---------- */
@@ -1304,6 +1318,7 @@ function renderTelemetry() {
   document.querySelectorAll('[data-draw], #freeDrawBtn').forEach((btn) => {
     btn.disabled = rem === 0;
   });
+  updateFreeDrawButton();
 }
 
 function renderPrizes() {
@@ -2343,7 +2358,15 @@ function launchAirdropTheater(batch, isDemo = false, requestedModes = null) {
 /* ---------- Event Listeners ---------- */
 function bindEvents() {
   // Draw buttons
-  document.getElementById('freeDrawBtn')?.addEventListener('click', () => executeDraw(1, null, { freeCap: true }));
+  document.getElementById('freeDrawBtn')?.addEventListener('click', () => {
+    const nick = document.getElementById('playerNameInput')?.value.trim();
+    const stats = nick ? getPlayerDrawStats(nick) : { free: 0 };
+    if (!nick || stats.free > 0) {
+      updateFreeDrawButton();
+      return;
+    }
+    executeDraw(1, null, { freeCap: true });
+  });
   document.querySelectorAll('[data-draw]').forEach((btn) => {
     btn.addEventListener('click', () => executeDraw(parseInt(btn.dataset.draw, 10)));
   });
