@@ -453,6 +453,7 @@ let state = {
 
 let selectedTicketNumbers = new Set();
 let lastBatch = [];
+let lastDrawWasFree = false;
 let animTimers = [];
 let animToken = 0;
 
@@ -1760,6 +1761,7 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
   renderAll();
 
   lastBatch = batch;
+  lastDrawWasFree = freeCap;
   launchAirdropTheater(batch, false);
 }
 
@@ -2237,7 +2239,7 @@ function launchAirdropTheater(batch, isDemo = false, requestedModes = null) {
     const totalVal = batch.reduce((sum, result) => sum + result.prize.maxValue, 0);
     document.getElementById('revealTotalValue').textContent = `NT$${formatMoney(totalVal)}`;
     document.getElementById('revealBestBadge').textContent = `最高開出：${lead.prize.tier}（NT$${formatMoney(lead.prize.maxValue)}）`;
-    document.getElementById('drawAgainBtn').classList.toggle('hidden', isDemo || state.tickets.every((ticket) => ticket.opened));
+    document.getElementById('drawAgainBtn').classList.toggle('hidden', isDemo || lastDrawWasFree || state.tickets.every((ticket) => ticket.opened));
     footer.classList.remove('hidden');
   };
 
