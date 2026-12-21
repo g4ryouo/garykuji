@@ -467,7 +467,7 @@ const SoundFX = (() => {
   let cheerTimer = null;
   let audioRouted = false;
   bgm.loop = true;
-  bgm.volume = 0.06;
+  bgm.volume = 0.025;
   bgm.preload = 'auto';
   let activated = false;
 
@@ -491,7 +491,7 @@ const SoundFX = (() => {
       try {
         const musicSource = ctx.createMediaElementSource(bgm);
         const musicGain = ctx.createGain();
-        musicGain.gain.value = 0.06;
+        musicGain.gain.value = 0.025;
         musicSource.connect(musicGain);
         musicGain.connect(ctx.destination);
         bgm.volume = 1;
