@@ -5,7 +5,8 @@
 
 const STORAGE_KEY = 'gary35_pubg_kuji_v32';
 // Weight for each SP ticket relative to ordinary tickets.
-const SP_TICKET_WEIGHT = 0.295;
+// With 148 ordinary tickets and two SP tickets, each SP starts at 0.4%.
+const SP_TICKET_WEIGHT = 148 * 0.004 / (1 - 2 * 0.004);
 
 const CHALLENGERS = [
   // IMBA (1, 3, 4, 5, 10, 11, 12, 15, 18, 20)
@@ -439,13 +440,31 @@ let animToken = 0;
 /* ---------- Sound Synthesizer (Web Audio API — Zero External Files) ---------- */
 const SoundFX = (() => {
   let ctx = null;
+  const bgm = new Audio('./assets/bgm.m4a');
+  const winner = new Audio('./assets/winner.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.18;
+  bgm.preload = 'auto';
+  winner.preload = 'auto';
+  winner.volume = 0.75;
+  let activated = false;
+
+  function startMusic() {
+    if (!activated || !state.soundOn || document.hidden) return;
+    bgm.play().then(updateSoundButton).catch(() => updateSoundButton());
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) bgm.pause();
+    else startMusic();
+  });
   function getCtx() {
     if (!state.soundOn) return null;
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) ctx = new AudioCtx();
     }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
     return ctx;
   }
 
@@ -489,8 +508,36 @@ const SoundFX = (() => {
 
   return {
     unlock() {
+      activated = true;
+      if (navigator.audioSession) {
+        try { navigator.audioSession.type = 'playback'; } catch (_) {}
+      }
       const c = getCtx();
-      if (c && c.state === 'suspended') c.resume();
+      if (c && c.state !== 'running' && c.state !== 'closed') {
+        c.resume().then(updateSoundButton).catch(() => {});
+      }
+      startMusic();
+    },
+    sync() {
+      if (state.soundOn) this.unlock();
+      else {
+        bgm.pause();
+        winner.pause();
+        if (ctx?.state === 'running') ctx.suspend().catch(() => {});
+      }
+    },
+    isPlaying() { return activated && !bgm.paused; },
+    cheer(big = false) {
+      if (!state.soundOn) return;
+      winner.currentTime = 0;
+      winner.play().catch(() => {});
+      // Layer applause and rising crowd-like voices under the victory cue.
+      for (let i = 0; i < (big ? 28 : 14); i++) {
+        noise(i * 0.055, 0.07, 0.07, 1400 + (i % 4) * 400);
+      }
+      for (let i = 0; i < (big ? 7 : 4); i++) {
+        tone(280 + i * 45, i * 0.09, 0.65, 'triangle', 0.025, 650 + i * 65);
+      }
     },
     playFlareLaunch(isHighTier = false) {
       // Heavy flare gun THOOM + ascending whistle (richer harmonic for J 賞以上!)
@@ -1146,8 +1193,8 @@ function renderTelemetry() {
   document.getElementById('statProgress').style.width = total ? `${(rem / total) * 100}%` : '0%';
   document.getElementById('statGrandLeft').textContent = grandLeft;
   document.getElementById('statGrandTotal').textContent = grandTotal;
-  document.getElementById('statGrandRate').textContent = rem ? `${((grandLeft / rem) * 100).toFixed(1)}%` : '0.0%';
-  document.getElementById('statFigureRate').textContent = rem ? `${((figureLeft / rem) * 100).toFixed(1)}%` : '0.0%';
+  document.getElementById('statGrandRate').textContent = `${getGroupRealProbability(grandIds).toFixed(1)}%`;
+  document.getElementById('statFigureRate').textContent = `${getGroupRealProbability(new Set([...grandIds, ...midIds])).toFixed(1)}%`;
   document.getElementById('statPoolValue').textContent = formatMoney(poolValue);
   document.getElementById('historyCountBadge').textContent = state.history.length;
 
@@ -1193,7 +1240,7 @@ function renderPrizes() {
   filtered.forEach((p) => {
     const rem = getRemainingByPrize(p.id);
     // Display surface shows count-based probability (e.g. 1/150 = 0.7%); actual RNG stays weighted in pickWeightedTicket
-    const pct = totalRem ? ((rem / totalRem) * 100).toFixed(1) : '0.0';
+    const pct = getRealProbability(p.id).toFixed(1);
     const stockPct = p.total ? (rem / p.total) * 100 : 0;
     const isSoldOut = rem === 0;
 
@@ -1460,7 +1507,7 @@ function renderAdmin() {
 function updateSoundButton() {
   const btn = document.getElementById('soundToggleBtn');
   btn.querySelector('.btn-icon').textContent = state.soundOn ? '🔊' : '🔇';
-  btn.querySelector('.btn-label').textContent = state.soundOn ? '音效 ON' : '音效 OFF';
+  btn.querySelector('.btn-label').textContent = state.soundOn ? (SoundFX.isPlaying() ? '音樂 ON' : '點此啟用聲音') : '聲音 OFF';
 }
 
 /* ---------- Detail Modal ---------- */
@@ -1469,7 +1516,7 @@ function openDetailModal(prizeId) {
   if (!p) return;
   const rem = getRemainingByPrize(p.id);
   const totalRem = state.tickets.filter((t) => !t.opened).length;
-  const pct = totalRem ? ((rem / totalRem) * 100).toFixed(1) : '0.0';
+  const pct = getRealProbability(p.id).toFixed(1);
 
   document.getElementById('detailImg').src = p.image;
   const badge = document.getElementById('detailTierBadge');
@@ -1970,6 +2017,7 @@ function launchAirdropTheater(batch, isDemo = false, requestedModes = null) {
     const prize = result.prize;
     spawnArenaSparkles(prize.category);
     SoundFX.playReveal(prize.category);
+    SoundFX.cheer(isGrandPrize(prize) || isLastOneResult(result));
     if (isHighTierPrize(prize)) {
       flash.classList.remove('flash-go');
       void flash.offsetWidth;
@@ -2267,7 +2315,8 @@ function bindEvents() {
 
   // Sound & Fullscreen
   document.getElementById('soundToggleBtn').addEventListener('click', () => {
-    state.soundOn = !state.soundOn;
+    state.soundOn = state.soundOn && SoundFX.isPlaying() ? false : true;
+    SoundFX.sync();
     saveState();
     updateSoundButton();
   });
@@ -2443,7 +2492,12 @@ function bindEvents() {
 }
 
 /* ---------- Boot ---------- */
-window.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true, passive: true });
+window.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('#soundToggleBtn')) SoundFX.unlock();
+}, { passive: true });
+window.addEventListener('touchend', (event) => {
+  if (!event.target.closest('#soundToggleBtn')) SoundFX.unlock();
+}, { passive: true });
 loadState();
 initEmbers();
 initChallengerSelect();
