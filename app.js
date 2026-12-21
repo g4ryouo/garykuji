@@ -1663,8 +1663,6 @@ function openDetailModal(prizeId) {
 }
 
 /* ---------- Core Draw Execution ---------- */
-// Free draws stay below the paid A~G pool; H~J are still treated as high-tier prizes
-// and use the full flare / reversal / celebration presentation when they appear.
 const FREE_DRAW_ALLOWED_TIERS = new Set(['H', 'I', 'J', 'K', 'K2', 'L', 'M', 'N', 'O']);
 
 function executeDraw(count, explicitNumbers = null, options = {}) {
@@ -1697,7 +1695,7 @@ function executeDraw(count, explicitNumbers = null, options = {}) {
     }
     selectedTicketNumbers.clear();
   } else if (freeCap) {
-    // Activity free draw: draws from H and below. H~J remain big prizes with full effects.
+    // Activity free draw: only draws from H..M (max tier = H); falls back to unopened if H..M exhausted
     const cappedPool = unopened.filter((t) => FREE_DRAW_ALLOWED_TIERS.has(t.prizeId));
     const sourcePool = cappedPool.length > 0 ? [...cappedPool] : [...unopened];
     const take = Math.min(count, sourcePool.length);
