@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生日趴｜現場名牌</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #20252a; color: #101417; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    .sheet { width: 186mm; margin: 12mm auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6mm; }
+    .card { height: 51mm; position: relative; overflow: hidden; padding: 6mm; border-radius: 4mm; border: 1.5mm solid; background: #f6f3e9; box-shadow: 0 3mm 8mm #0004; }
+    .card::after { content: ""; position: absolute; width: 45mm; height: 45mm; right: -12mm; bottom: -20mm; border-radius: 50%; border: 3mm solid currentColor; opacity: .14; }
+    .imba { color: #0c5360; border-color: #0c5360; background: linear-gradient(135deg, #edf6f3 0%, #d6ebe5 100%); }
+    .maji { color: #a43d22; border-color: #a43d22; background: linear-gradient(135deg, #fff4dc 0%, #ffd6ad 100%); }
+    .eyebrow { font: 700 8pt/1 "Arial", sans-serif; letter-spacing: .16em; opacity: .7; }
+    .group { margin-top: 3mm; font-size: 24pt; font-weight: 900; letter-spacing: .08em; }
+    .name-line { margin-top: 4mm; width: 100%; height: 9mm; border-bottom: .5mm solid currentColor; font-size: 14pt; color: #222; }
+    .hint { position: absolute; left: 6mm; bottom: 5mm; font-size: 8pt; opacity: .65; }
+    .mark { position: absolute; right: 6mm; top: 5mm; font-size: 20pt; opacity: .75; }
+    @media print { body { background: #fff; } .sheet { margin: 0; } .card { box-shadow: none; break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <main class="sheet" aria-label="生日趴現場名牌">
+    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY · AIRDROP PARTY</div><div class="group"></div><div class="name-line"></div><div class="hint">寫上你的名字</div><div class="mark">✦</div></article></template>
+  </main>
+  <script>
+    const sheet = document.querySelector('.sheet');
+    const template = document.getElementById('cardTemplate');
+    for (const [label, cls] of [['IMBA', 'imba'], ['麻吉們', 'maji']]) {
+      for (let i = 0; i < 6; i++) {
+        const card = template.content.firstElementChild.cloneNode(true);
+        card.classList.add(cls);
+        card.querySelector('.group').textContent = label;
+        sheet.appendChild(card);
+      }
+    }
+  </script>
+</body>
+</html>
