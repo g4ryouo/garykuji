@@ -7,34 +7,41 @@
   <style>
     @page { size: A4; margin: 12mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #20252a; color: #101417; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-    .sheet { width: 186mm; margin: 12mm auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6mm; }
-    .card { height: 51mm; position: relative; overflow: hidden; padding: 6mm; border-radius: 4mm; border: 1.5mm solid; background: #f6f3e9; box-shadow: 0 3mm 8mm #0004; }
-    .card::after { content: ""; position: absolute; width: 45mm; height: 45mm; right: -12mm; bottom: -20mm; border-radius: 50%; border: 3mm solid currentColor; opacity: .14; }
-    .imba { color: #0c5360; border-color: #0c5360; background: linear-gradient(135deg, #edf6f3 0%, #d6ebe5 100%); }
-    .maji { color: #a43d22; border-color: #a43d22; background: linear-gradient(135deg, #fff4dc 0%, #ffd6ad 100%); }
-    .eyebrow { font: 700 8pt/1 "Arial", sans-serif; letter-spacing: .16em; opacity: .7; }
-    .group { margin-top: 3mm; font-size: 24pt; font-weight: 900; letter-spacing: .08em; }
-    .name-line { margin-top: 4mm; width: 100%; height: 9mm; border-bottom: .5mm solid currentColor; font-size: 14pt; color: #222; }
-    .hint { position: absolute; left: 6mm; bottom: 5mm; font-size: 8pt; opacity: .65; }
-    .mark { position: absolute; right: 6mm; top: 5mm; font-size: 20pt; opacity: .75; }
+    body { margin: 0; background: #0b0f12; color: #f4f1e6; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    .sheet { width: 186mm; margin: 12mm auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm; }
+    .card { height: 51mm; position: relative; overflow: hidden; padding: 5mm; border: .6mm solid #f2a900; background: linear-gradient(135deg, #182026, #090c0f 75%); box-shadow: inset 0 0 0 .8mm #ffffff08; }
+    .card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 3px, #fff 4px, transparent 5px); opacity: .035; pointer-events: none; }
+    .card::after { content: ""; position: absolute; width: 48mm; height: 48mm; right: -18mm; bottom: -25mm; border-radius: 50%; border: 1.2mm solid currentColor; opacity: .18; }
+    .imba { color: #6ec6ff; }
+    .maji { color: #ff8a65; }
+    .eyebrow { font: 700 6.5pt/1 "Arial", sans-serif; letter-spacing: .14em; color: #f2a900; }
+    .group { margin-top: 2.5mm; font-size: 19pt; font-weight: 900; letter-spacing: .08em; }
+    .identity { margin-top: 1mm; color: #fff; font-size: 12pt; font-weight: 700; }
+    .identity small { color: #aeb7bd; font-size: 8.5pt; font-weight: 500; margin-left: 2mm; }
+    .diet { display: flex; gap: 1.5mm; margin-top: 2mm; min-height: 5mm; }
+    .diet span { padding: 1mm 2mm; border: .3mm solid #ffcf66; color: #ffcf66; font-size: 7pt; font-weight: 700; }
+    .blank { color: #68737b; font-size: 7pt; margin-top: 2mm; }
+    .mark { position: absolute; right: 5mm; top: 4mm; font-size: 16pt; opacity: .8; }
     @media print { body { background: #fff; } .sheet { margin: 0; } .card { box-shadow: none; break-inside: avoid; } }
   </style>
 </head>
 <body>
   <main class="sheet" aria-label="生日趴現場名牌">
-    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY · AIRDROP PARTY</div><div class="group"></div><div class="name-line"></div><div class="hint">寫上你的名字</div><div class="mark">✦</div></article></template>
+    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY · AIRDROP PARTY</div><div class="group"></div><div class="identity"></div><div class="diet"></div><div class="blank">飲食提醒可現場補註</div><div class="mark">✦</div></article></template>
   </main>
   <script>
     const sheet = document.querySelector('.sheet');
     const template = document.getElementById('cardTemplate');
-    for (const [label, cls] of [['IMBA', 'imba'], ['麻吉們', 'maji']]) {
-      for (let i = 0; i < 6; i++) {
+    const people = [
+      ['IMBA','Mathew','梁廷達'], ['IMBA','Andy','Andy Tsai'], ['IMBA','Anne','宋安妮'], ['IMBA','Hayes','蔡宇軒'], ['IMBA','Connie','邱郁庭'], ['IMBA','Mike',''], ['IMBA','Koning',''], ['IMBA','Nicky','Nicky Pacl'], ['IMBA','Emily',''], ['IMBA','Cindy','柳昕逸'],
+      ['麻吉們','ZOD','張博誠'], ['麻吉們','宏彬',''], ['麻吉們','KaiKai','許庭愷'], ['麻吉們','承儒','吳承儒'], ['麻吉們','二哈','吳政霆'], ['麻吉們','烏龍','莊子鈞'], ['麻吉們','小恩',''], ['麻吉們','凱爾',''], ['麻吉們','尚尚',''], ['麻吉們','濱濱','周澗濱'], ['麻吉們','Lyla','楊雅琍'], ['麻吉們','Danny','']
+    ];
+    for (const [label, nick, real] of people) {
         const card = template.content.firstElementChild.cloneNode(true);
-        card.classList.add(cls);
+        card.classList.add(label === 'IMBA' ? 'imba' : 'maji');
         card.querySelector('.group').textContent = label;
+        card.querySelector('.identity').innerHTML = `${nick}${real ? `<small>${real}</small>` : ''}`;
         sheet.appendChild(card);
-      }
     }
   </script>
 </body>
