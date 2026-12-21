@@ -5,8 +5,8 @@
 
 const STORAGE_KEY = 'gary35_pubg_kuji_v32';
 // Weight for each SP ticket relative to ordinary tickets.
-// With 148 ordinary tickets and two SP tickets, each SP starts at 0.4%.
-const SP_TICKET_WEIGHT = 148 * 0.004 / (1 - 2 * 0.004);
+// With 147 ordinary tickets and three SP tickets, each SP starts at 0.4%.
+const SP_TICKET_WEIGHT = 147 * 0.004 / (1 - 3 * 0.004);
 
 const CHALLENGERS = [
   // IMBA (1, 3, 4, 5, 10, 11, 12, 15, 18, 20)
@@ -115,15 +115,18 @@ const DEFAULT_PRIZES = [
   },
   {
     id: 'A_BULY',
-    tier: 'A 賞',
+    spUpgrade: true,
+    tier: 'SP-3 賞',
     name: 'BULY 1803 鳶尾花香氛身體油 Huile Antique Iris',
     subtitle: '法國香氛保養｜鳶尾花香｜復古禮盒裝',
-    description: '盒裝標示 Huile Antique Iris，為 BULY 香氛身體油。容量以現場瓶身標示為準，價值暫以同系列行情預估。',
-    maxValue: 1800,
+    description: 'BULY Huile Antique Iris 鳶尾花香氛身體油，復古禮盒裝。美國官方190ml售價 US$67，本活動估值 NT$2,300，容量以現場瓶身標示為準。',
+    maxValue: 2300,
+    valueLabel: '活動估值',
     total: 1,
-    category: 'grand',
+    category: 'sp',
+    luxury: true,
     contain: true,
-    image: './assets/prize-a-buly.jpg',
+    image: './assets/prize-sp-buly-official.jpg',
     callout: 'LUXURY CARE PACKAGE!!',
     flavor: '🌸 法式鳶尾香氛身體保養帶回家！',
     beamColor: 'rgba(242, 169, 0, 0.88)',
@@ -368,7 +371,7 @@ const DEFAULT_PRIZES = [
     subtitle: '進擊的巨人／海賊王／排球少年／JOJO 等正版日版小獎任選',
     description: '壽星親自從日本與各大一番賞帶回來的正版未拆小獎大禮包！包含進擊的巨人透明海報、海賊王懸賞單海報、排球少年／JOJO／獵人各式毛巾、壓克力、盲袋吊飾現場隨你挑。',
     maxValue: 150,
-    total: 31,
+    total: 32,
     category: 'small',
     contain: true,
     image: './assets/prize-i-jp-small.jpg',
@@ -384,7 +387,7 @@ const DEFAULT_PRIZES = [
     subtitle: '五條悟＆夏油傑高專篇｜相框磁鐵・搖搖壓克力立牌盲袋',
     description: '康是美限定《咒術迴戰》最強集結盲抽小獎！包含經典瞬間相框磁鐵、搖搖壓克力立牌吊飾等未拆盲袋（壽星認證的小垃圾也是滿滿的愛 😂）。',
     maxValue: 100,
-    total: 39,
+    total: 38,
     category: 'curse',
     contain: false,
     image: './assets/prize-j-cosmed.webp',
@@ -1041,14 +1044,31 @@ function loadState() {
           const lPrize = state.prizes.find((prize) => prize.id === 'L');
           if (replacement && lPrize) {
             const prize = structuredClone(DEFAULT_PRIZES.find((item) => item.id === 'A_BULY'));
+            prize.spUpgrade = false;
             state.prizes.splice(state.prizes.findIndex((item) => item.id === 'A') + 1, 0, prize);
             lPrize.total--;
             replacement.prizeId = prize.id;
             migrated = true;
           }
         }
+        const buly = state.prizes.find((prize) => prize.id === 'A_BULY');
+        if (buly && !buly.spUpgrade) {
+          const mPrize = state.prizes.find((prize) => prize.id === 'M');
+          const lPrize = state.prizes.find((prize) => prize.id === 'L');
+          const replacement = state.tickets.find((ticket) => ticket.prizeId === 'M' && !ticket.opened);
+          if (replacement && mPrize && lPrize) {
+            replacement.prizeId = 'L';
+            mPrize.total--;
+            lPrize.total++;
+            const defaultBuly = DEFAULT_PRIZES.find((prize) => prize.id === 'A_BULY');
+            for (const key of ['tier', 'description', 'maxValue', 'valueLabel', 'category', 'luxury']) buly[key] = defaultBuly[key];
+            buly.spUpgrade = true;
+            migrated = true;
+          }
+        }
         // Refresh built-in photos while preserving images uploaded by the host.
         const photoUpdates = {
+          './assets/prize-a-buly.jpg': './assets/prize-sp-buly-official.jpg',
           './assets/prize-b-joseph.jpg': './assets/prize-b-joseph-official.jpg',
           './assets/prize-c-jonathan.jpg': './assets/prize-c-jonathan-official.jpg',
           './assets/prize-g-bakugo.jpg': './assets/prize-g-bakugo-official.jpg',
@@ -1778,7 +1798,7 @@ function spawnArenaSparkles(category) {
 const HIGH_TIER_IDS = new Set(['SP2', 'SP3', 'LAST_ONE', 'A', 'B', 'C', 'D', 'E', 'E_SHIRAKUMO', 'F', 'G', 'H', 'I', 'J']);
 
 function isHighTierPrize(prize) {
-  return Boolean(prize && (HIGH_TIER_IDS.has(prize.id) || prize.category === 'grand'));
+  return Boolean(prize && (HIGH_TIER_IDS.has(prize.id) || prize.category === 'grand' || prize.category === 'sp'));
 }
 
 function getShotColors(prize) {
