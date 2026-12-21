@@ -441,12 +441,9 @@ let animToken = 0;
 const SoundFX = (() => {
   let ctx = null;
   const bgm = new Audio('./assets/bgm.m4a');
-  const winner = new Audio('./assets/winner.mp3');
   bgm.loop = true;
   bgm.volume = 0.18;
   bgm.preload = 'auto';
-  winner.preload = 'auto';
-  winner.volume = 0.75;
   let activated = false;
 
   function startMusic() {
@@ -522,15 +519,12 @@ const SoundFX = (() => {
       if (state.soundOn) this.unlock();
       else {
         bgm.pause();
-        winner.pause();
         if (ctx?.state === 'running') ctx.suspend().catch(() => {});
       }
     },
     isPlaying() { return activated && !bgm.paused; },
     cheer(big = false) {
       if (!state.soundOn) return;
-      winner.currentTime = 0;
-      winner.play().catch(() => {});
       // Layer applause and rising crowd-like voices under the victory cue.
       for (let i = 0; i < (big ? 28 : 14); i++) {
         noise(i * 0.055, 0.07, 0.07, 1400 + (i % 4) * 400);
