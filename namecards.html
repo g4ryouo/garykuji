@@ -33,14 +33,14 @@
     const sheet = document.querySelector('.sheet');
     const template = document.getElementById('cardTemplate');
     const people = [
-      ['IMBA','Mathew','梁廷達'], ['IMBA','Andy','Andy Tsai'], ['IMBA','Anne','宋安妮'], ['IMBA','Hayes','蔡宇軒'], ['IMBA','Connie','邱郁庭'], ['IMBA','Mike',''], ['IMBA','Koning',''], ['IMBA','Nicky','Nicky Pacl'], ['IMBA','Emily',''], ['IMBA','Cindy','柳昕逸'],
-      ['麻吉們','ZOD','張博誠'], ['麻吉們','宏彬',''], ['麻吉們','KaiKai','許庭愷'], ['麻吉們','承儒','吳承儒'], ['麻吉們','二哈','吳政霆'], ['麻吉們','烏龍','莊子鈞'], ['麻吉們','小恩',''], ['麻吉們','凱爾',''], ['麻吉們','尚尚',''], ['麻吉們','濱濱','周澗濱'], ['麻吉們','Lyla','楊雅琍'], ['麻吉們','Danny','']
+      ['IMBA','Mathew','梁廷達',''], ['麻吉們','ZOD','張博誠',''], ['IMBA','Andy','Andy Tsai',''], ['IMBA','Anne','宋安妮',''], ['IMBA','Hayes','蔡宇軒','不喝酒'], ['麻吉們','宏彬','',''], ['IMBA','KaiKai','許庭愷','司機｜不喝酒'], ['麻吉們','承儒','吳承儒',''], ['壽星','旭寶','陳冠旭',''], ['IMBA','Connie','邱郁庭','不吃海鮮'], ['IMBA','Mike','',''], ['IMBA','Koning','',''], ['麻吉們','二哈','吳政霆','不喝酒'], ['麻吉們','烏龍','莊子鈞','生魚片不吃｜炙燒可'], ['IMBA','Nicky','Nicky Pacl','素食'], ['麻吉們','小恩','',''], ['麻吉們','凱爾','',''], ['IMBA','Emily','',''], ['麻吉們','尚尚','',''], ['IMBA','Cindy','柳昕逸',''], ['麻吉們','濱濱','周澗濱',''], ['麻吉們','Lyla','楊雅琍',''], ['麻吉們','Danny','','海鮮過敏']
     ];
-    for (const [label, nick, real] of people) {
+    for (const [label, nick, real, diet] of people) {
         const card = template.content.firstElementChild.cloneNode(true);
         card.classList.add(label === 'IMBA' ? 'imba' : 'maji');
         card.querySelector('.group').textContent = label;
         card.querySelector('.identity').innerHTML = `${nick}${real ? `<small>${real}</small>` : ''}`;
+        if (diet) card.querySelector('.diet').innerHTML = `<span>⚠ ${diet}</span>`;
         sheet.appendChild(card);
     }
   </script>
