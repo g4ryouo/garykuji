@@ -114,6 +114,22 @@ const DEFAULT_PRIZES = [
     smokeColor: 'rgba(242, 169, 0, 0.8)'
   },
   {
+    id: 'A_BULY',
+    tier: 'A 賞',
+    name: 'BULY 1803 鳶尾花香氛身體油 Huile Antique Iris',
+    subtitle: '法國香氛保養｜鳶尾花香｜復古禮盒裝',
+    description: '盒裝標示 Huile Antique Iris，為 BULY 香氛身體油。容量以現場瓶身標示為準，價值暫以同系列行情預估。',
+    maxValue: 1800,
+    total: 1,
+    category: 'grand',
+    contain: true,
+    image: './assets/prize-a-buly.jpg',
+    callout: 'LUXURY CARE PACKAGE!!',
+    flavor: '🌸 法式鳶尾香氛身體保養帶回家！',
+    beamColor: 'rgba(242, 169, 0, 0.88)',
+    smokeColor: 'rgba(255, 211, 77, 0.8)'
+  },
+  {
     id: 'B',
     tier: 'B 賞',
     name: 'GSC 黏土人 #2820《遊戲王》城之內克也',
@@ -352,7 +368,7 @@ const DEFAULT_PRIZES = [
     subtitle: '進擊的巨人／海賊王／排球少年／JOJO 等正版日版小獎任選',
     description: '壽星親自從日本與各大一番賞帶回來的正版未拆小獎大禮包！包含進擊的巨人透明海報、海賊王懸賞單海報、排球少年／JOJO／獵人各式毛巾、壓克力、盲袋吊飾現場隨你挑。',
     maxValue: 150,
-    total: 32,
+    total: 31,
     category: 'small',
     contain: true,
     image: './assets/prize-i-jp-small.jpg',
@@ -441,8 +457,14 @@ let animToken = 0;
 const SoundFX = (() => {
   let ctx = null;
   const bgm = new Audio('./assets/bgm.m4a');
+  // Public-domain recording: commons.wikimedia.org/wiki/File:Applause_ii.ogg
+  const applause = new Audio('./assets/applause.mp3');
+  applause.preload = 'auto';
+  applause.volume = 0.85;
+  let cheerTimer = null;
+  let audioRouted = false;
   bgm.loop = true;
-  bgm.volume = 0.18;
+  bgm.volume = 0.06;
   bgm.preload = 'auto';
   let activated = false;
 
@@ -460,6 +482,26 @@ const SoundFX = (() => {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && !audioRouted) {
+      // iPad Safari can ignore HTMLMediaElement.volume. Apply gain in Web Audio.
+      try {
+        const musicSource = ctx.createMediaElementSource(bgm);
+        const musicGain = ctx.createGain();
+        musicGain.gain.value = 0.06;
+        musicSource.connect(musicGain);
+        musicGain.connect(ctx.destination);
+        bgm.volume = 1;
+        const cheerSource = ctx.createMediaElementSource(applause);
+        const cheerGain = ctx.createGain();
+        cheerGain.gain.value = 0.85;
+        cheerSource.connect(cheerGain);
+        cheerGain.connect(ctx.destination);
+        applause.volume = 1;
+        audioRouted = true;
+      } catch (error) {
+        console.warn('Audio routing unavailable:', error);
+      }
     }
     if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
     return ctx;
@@ -514,17 +556,32 @@ const SoundFX = (() => {
         c.resume().then(updateSoundButton).catch(() => {});
       }
       startMusic();
+      if (applause.paused && applause.currentTime === 0) {
+        applause.muted = true;
+        applause.play().then(() => {
+          applause.pause();
+          applause.currentTime = 0;
+          applause.muted = false;
+        }).catch(() => { applause.muted = false; });
+      }
     },
     sync() {
       if (state.soundOn) this.unlock();
       else {
         bgm.pause();
+        applause.pause();
+        clearTimeout(cheerTimer);
         if (ctx?.state === 'running') ctx.suspend().catch(() => {});
       }
     },
     isPlaying() { return activated && !bgm.paused; },
     cheer(big = false) {
       if (!state.soundOn) return;
+      applause.muted = false;
+      applause.currentTime = 0;
+      applause.play().catch(() => {});
+      clearTimeout(cheerTimer);
+      cheerTimer = setTimeout(() => applause.pause(), big ? 4200 : 1100);
       // Layer applause and rising crowd-like voices under the victory cue.
       for (let i = 0; i < (big ? 28 : 14); i++) {
         noise(i * 0.055, 0.07, 0.07, 1400 + (i % 4) * 400);
@@ -978,6 +1035,17 @@ function loadState() {
           const defaultN = DEFAULT_PRIZES.find((prize) => prize.id === 'N');
           for (const key of ['name', 'subtitle', 'description', 'contain', 'image', 'previewImage', 'previewImageAlt', 'previewThirdImage', 'previewThirdImageAlt', 'flavor']) nPrize[key] = defaultN[key];
           migrated = true;
+        }
+        if (!state.prizes.some((prize) => prize.id === 'A_BULY')) {
+          const replacement = state.tickets.find((ticket) => ticket.prizeId === 'L' && !ticket.opened);
+          const lPrize = state.prizes.find((prize) => prize.id === 'L');
+          if (replacement && lPrize) {
+            const prize = structuredClone(DEFAULT_PRIZES.find((item) => item.id === 'A_BULY'));
+            state.prizes.splice(state.prizes.findIndex((item) => item.id === 'A') + 1, 0, prize);
+            lPrize.total--;
+            replacement.prizeId = prize.id;
+            migrated = true;
+          }
         }
         // Refresh built-in photos while preserving images uploaded by the host.
         const photoUpdates = {
@@ -1710,7 +1778,7 @@ function spawnArenaSparkles(category) {
 const HIGH_TIER_IDS = new Set(['SP2', 'SP3', 'LAST_ONE', 'A', 'B', 'C', 'D', 'E', 'E_SHIRAKUMO', 'F', 'G', 'H', 'I', 'J']);
 
 function isHighTierPrize(prize) {
-  return Boolean(prize && HIGH_TIER_IDS.has(prize.id));
+  return Boolean(prize && (HIGH_TIER_IDS.has(prize.id) || prize.category === 'grand'));
 }
 
 function getShotColors(prize) {

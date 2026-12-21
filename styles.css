@@ -1350,6 +1350,9 @@ input, textarea, select {
 
   .prize-grid > .prize-card { grid-column: span 4; }
 
+  .prize-grid:has(> :nth-child(11):last-child) > :nth-child(-n+8) { grid-column: span 3; }
+  .prize-grid:has(> :nth-child(9):last-child) > .prize-card { grid-column: span 4; }
+
   /* Seven grand cards fill two rows; the final G–I row has room for the H gallery. */
   .prize-grid:has(> :nth-child(7):last-child) > :nth-child(-n+4),
   .prize-grid:has(> :nth-child(8):last-child) > .prize-card,
