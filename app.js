@@ -767,6 +767,12 @@ function getRealProbability(prizeId) {
   return totalW > 0 ? (targetW / totalW) * 100 : 0;
 }
 
+function getRemainingShare(prizeIds) {
+  const unopened = state.tickets.filter((ticket) => !ticket.opened);
+  if (!unopened.length) return 0;
+  return unopened.filter((ticket) => prizeIds.has(ticket.prizeId)).length / unopened.length * 100;
+}
+
 function getGroupRealProbability(idSet) {
   const unopened = state.tickets.filter((t) => !t.opened);
   if (unopened.length === 0) return 0;
@@ -1275,8 +1281,8 @@ function renderTelemetry() {
   document.getElementById('statProgress').style.width = total ? `${(rem / total) * 100}%` : '0%';
   document.getElementById('statGrandLeft').textContent = grandLeft;
   document.getElementById('statGrandTotal').textContent = grandTotal;
-  document.getElementById('statGrandRate').textContent = `${getGroupRealProbability(grandIds).toFixed(1)}%`;
-  document.getElementById('statFigureRate').textContent = `${getGroupRealProbability(new Set([...grandIds, ...midIds])).toFixed(1)}%`;
+  document.getElementById('statGrandRate').textContent = `${getRemainingShare(grandIds).toFixed(1)}%`;
+  document.getElementById('statFigureRate').textContent = `${getRemainingShare(new Set([...grandIds, ...midIds])).toFixed(1)}%`;
   document.getElementById('statPoolValue').textContent = formatMoney(poolValue);
   document.getElementById('historyCountBadge').textContent = state.history.length;
 
@@ -1322,7 +1328,7 @@ function renderPrizes() {
   filtered.forEach((p) => {
     const rem = getRemainingByPrize(p.id);
     // Display surface shows count-based probability (e.g. 1/150 = 0.7%); actual RNG stays weighted in pickWeightedTicket
-    const pct = getRealProbability(p.id).toFixed(1);
+    const pct = getRemainingShare(new Set([p.id])).toFixed(1);
     const stockPct = p.total ? (rem / p.total) * 100 : 0;
     const isSoldOut = rem === 0;
 
@@ -1352,7 +1358,7 @@ function renderPrizes() {
           <div class="stock-row">
             ${isLast
               ? `<span>清台免費帶走</span><span>距清台 <b class="accent-gold">${totalRem}</b> 抽</span>`
-              : `<span>剩餘 <b>${rem}</b> / ${p.total}</span><span>即時機率 <b class="accent-gold">${pct}%</b></span>`
+              : `<span>剩餘 <b>${rem}</b> / ${p.total}</span><span>籤數占比 <b class="accent-gold">${pct}%</b></span>`
             }
           </div>
           <div class="stock-bar"><div class="stock-bar-fill" style="width:${isLast ? (totalRem > 0 ? 100 : 0) : stockPct}%"></div></div>
@@ -1387,7 +1393,7 @@ function renderPrizes() {
         <p class="prize-sub">${p.subtitle}</p>
         <div class="stock-row">
           <span>剩餘 <b>${rem}</b> / ${p.total}</span>
-          <span>機率 <b class="accent-gold">${pct}%</b></span>
+          <span>籤數占比 <b class="accent-gold">${pct}%</b></span>
         </div>
         <div class="stock-bar"><div class="stock-bar-fill" style="width:${stockPct}%"></div></div>
       </div>
@@ -1598,7 +1604,7 @@ function openDetailModal(prizeId) {
   if (!p) return;
   const rem = getRemainingByPrize(p.id);
   const totalRem = state.tickets.filter((t) => !t.opened).length;
-  const pct = getRealProbability(p.id).toFixed(1);
+  const pct = getRemainingShare(new Set([p.id])).toFixed(1);
 
   document.getElementById('detailImg').src = p.image;
   const badge = document.getElementById('detailTierBadge');
@@ -1615,7 +1621,7 @@ function openDetailModal(prizeId) {
   document.getElementById('detailName').textContent = p.name;
   document.getElementById('detailSub').textContent = p.subtitle;
   document.getElementById('detailDesc').textContent = p.description;
-  document.getElementById('detailOdds').textContent = `即時戰區機率：${pct}%（剩餘 ${rem} 張 / 全戰區剩餘 ${totalRem} 張）`;
+  document.getElementById('detailOdds').textContent = `即時籤數占比：${pct}%（剩餘 ${rem} 張 / 全戰區剩餘 ${totalRem} 張）；實際加權抽選機率 ${getRealProbability(p.id).toFixed(1)}%`;
 
   const galEl = document.getElementById('detailGallery');
   if (Array.isArray(p.gallery) && p.gallery.length) {
