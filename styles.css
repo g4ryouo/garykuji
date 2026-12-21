@@ -3132,7 +3132,24 @@ input, textarea, select {
   }
 }
 
-/* Mobile-only stacking (<640px) so iPad mini (744px+ portrait / 1133px landscape) uses the full desktop layout! */
+@media (min-width: 641px) and (max-width: 1194px) {
+  .command-dock { align-items: stretch; }
+  .challenger-box { flex: 1 1 100%; min-width: 0; }
+  .draw-buttons { flex: 1 1 100%; min-width: 0; }
+  .draw-btn-main { font-size: 16px; }
+}
+
+@media (min-width: 641px) and (max-width: 899px) {
+  .prize-supply-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prize-supply-grid .prize-card.span-2,
+  .prize-supply-grid .prize-card.span-3 { grid-column: span 1; }
+  .prize-supply-grid .prize-card.prize-card-wide { grid-column: 1 / -1; }
+  .prize-grid > .prize-card { min-width: 0; }
+  .prize-card[data-prize-id="H"] .prize-thumb-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prize-card[data-prize-id="H"] .prize-thumb-gallery img:nth-of-type(9) { grid-column: auto; }
+}
+
+/* Mobile-only stacking. */
 @media (max-width: 640px) {
   .top-hud {
     padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
