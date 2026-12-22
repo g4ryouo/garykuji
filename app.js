@@ -1636,7 +1636,7 @@ function openDetailModal(prizeId) {
   document.getElementById('detailName').textContent = p.name;
   document.getElementById('detailSub').textContent = p.subtitle;
   document.getElementById('detailDesc').textContent = p.description;
-  document.getElementById('detailOdds').textContent = `即時籤數占比：${pct}%（剩餘 ${rem} 張 / 全戰區剩餘 ${totalRem} 張）；實際加權抽選機率 ${getRealProbability(p.id).toFixed(1)}%`;
+  document.getElementById('detailOdds').textContent = `即時籤數占比：${pct}%（剩餘 ${rem} 張 / 全戰區剩餘 ${totalRem} 張）`;
 
   const galEl = document.getElementById('detailGallery');
   if (Array.isArray(p.gallery) && p.gallery.length) {
