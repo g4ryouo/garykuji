@@ -504,17 +504,23 @@
     }
 
     @media print {
-      body { background: #000000; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body { background: #050709; }
       .toolbar { display: none; }
       .poster {
-        margin: 0;
-        border: 3px solid var(--gold);
+        margin: 0 auto;
+        border: 4px solid var(--gold);
         box-shadow: none;
-        width: 100%;
-        min-height: 100vh;
+        width: 297mm;
+        height: 420mm;
+        min-height: 0;
+        zoom: 1.414;
       }
       @page {
-        size: A4 portrait;
+        size: A3 portrait;
         margin: 0;
       }
     }
@@ -523,7 +529,7 @@
 <body>
   <div class="toolbar">
     <a class="tool-btn" href="./index.html">← 返回抽獎網站</a>
-    <button class="tool-btn primary" type="button" onclick="window.print()">🖨 列印 / 存成 PDF 店頭海報</button>
+    <button class="tool-btn primary" type="button" onclick="window.print()">🖨 列印 / 存成 A3 PDF 海報</button>
   </div>
 
   <article class="poster">
