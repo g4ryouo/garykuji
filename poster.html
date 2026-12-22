@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gary's 35th Birthday｜空投一番賞 現場海報</title>
+  <title>Gary's 35th Birthday｜空投一番賞 店頭海報</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #0a0d10;
+      --ink: #0d0f12;
       --gold: #f2a900;
       --gold-light: #ffd34d;
-      --danger: #ff3b30;
-      --zone: #4d8dff;
-      --sky: #6ec6ff;
-      --pink: #ff8fb1;
-      --green: #10b981;
-      --text: #f4f1e6;
+      --red: #e11d48;
+      --blue: #2563eb;
+      --sky: #38bdf8;
+      --green: #059669;
+      --paper: #fffdf7;
       --font-tac: "Oswald", "Noto Sans TC", sans-serif;
       --font-body: "Noto Sans TC", system-ui, -apple-system, sans-serif;
     }
@@ -27,8 +26,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #050709;
-      color: var(--text);
+      background: #14171c;
       font-family: var(--font-body);
       display: flex;
       flex-direction: column;
@@ -42,14 +40,14 @@
       padding: 14px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 50;
     }
 
     .tool-btn {
       padding: 10px 18px;
       border-radius: 6px;
-      border: 1px solid rgba(242, 169, 0, 0.6);
-      background: #141920;
+      border: 1px solid rgba(242, 169, 0, 0.65);
+      background: #0d1117;
       color: var(--gold-light);
       font-family: var(--font-body);
       font-size: 14px;
@@ -63,161 +61,395 @@
       color: #0b0d0f;
     }
 
-    /* A4 / Vertical Poster Ratio */
+    /* Authentic Japanese Ichiban Kuji Shop Poster (A4 Portrait) */
     .poster {
       position: relative;
       width: 794px;
       min-height: 1123px;
       background:
-        radial-gradient(ellipse 80% 35% at 50% 0%, rgba(242, 169, 0, 0.24), transparent 70%),
-        radial-gradient(ellipse 65% 40% at 88% 92%, rgba(255, 45, 45, 0.22), transparent 65%),
-        radial-gradient(ellipse 55% 40% at 12% 88%, rgba(77, 141, 255, 0.18), transparent 65%),
-        linear-gradient(180deg, #0d1410 0%, #0b0d0f 55%, #090706 100%);
-      border: 3px solid var(--gold);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(242, 169, 0, 0.18);
+        radial-gradient(circle at 50% 0%, rgba(255, 211, 77, 0.35), transparent 55%),
+        linear-gradient(180deg, #11151b 0%, #0d1015 32%, #131820 100%);
+      border: 6px solid var(--gold);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: 0 0 28px;
       margin-bottom: 40px;
+      color: #ffffff;
     }
 
-    .radar-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(242, 169, 0, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(242, 169, 0, 0.08) 1px, transparent 1px);
-      background-size: 30px 30px;
-      pointer-events: none;
-    }
-
-    .hazard {
-      height: 12px;
-      width: 100%;
-      background: repeating-linear-gradient(-45deg, var(--gold), var(--gold) 14px, #121417 14px, #121417 28px);
+    /* Diagonal Shop Burst Header */
+    .shop-header {
       position: relative;
-      z-index: 2;
+      background:
+        repeating-conic-gradient(from 0deg at 50% 80%, rgba(255, 255, 255, 0.08) 0deg 8deg, transparent 8deg 16deg),
+        linear-gradient(135deg, #b91c1c 0%, #dc2626 42%, #f59e0b 100%);
+      padding: 20px 26px 18px;
+      border-bottom: 6px solid var(--gold-light);
+      display: grid;
+      grid-template-columns: 1fr 164px;
+      gap: 16px;
+      align-items: center;
     }
 
-    .poster-inner {
-      position: relative;
-      z-index: 2;
-      padding: 26px 34px 0;
+    .header-kicker {
+      display: inline-block;
+      background: #0b0d0f;
+      color: var(--gold-light);
+      font-family: var(--font-tac);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      padding: 3px 12px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+
+    .shop-header h1 {
+      margin: 0;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow:
+        -3px -3px 0 #0b0d0f,
+         3px -3px 0 #0b0d0f,
+        -3px  3px 0 #0b0d0f,
+         3px  3px 0 #0b0d0f,
+         0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .shop-header h1 em {
+      font-style: normal;
+      color: #fff3a1;
+    }
+
+    .header-sub {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(11, 13, 15, 0.88);
+      border: 2px solid #fff3a1;
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff3a1;
+    }
+
+    /* Iconic Circular Price Sticker (店頭丸型POP) */
+    .price-sticker {
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8c4 0%, #ffd34d 58%, #f2a900 100%);
+      border: 5px solid #0b0d0f;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 0 4px #ffffff;
+      transform: rotate(7deg);
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #0b0d0f;
+    }
+
+    .price-sticker .ps-top {
+      font-size: 14px;
+      font-weight: 900;
+      background: #dc2626;
+      color: #ffffff;
+      padding: 1px 10px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+
+    .price-sticker .ps-amt {
+      font-family: var(--font-tac);
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 0.95;
+    }
+
+    .price-sticker .ps-deal {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .body-wrap {
+      padding: 16px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
       flex: 1;
     }
 
-    /* Header */
-    .top-kicker {
+    /* Free + Bundle Strip */
+    .deal-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .deal-pill {
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 900;
+      border: 2px solid #0b0d0f;
+    }
+
+    .deal-pill.free { background: #10b981; color: #052016; font-size: 16px; }
+    .deal-pill.three { background: #2563eb; color: #ffffff; font-size: 16px; }
+    .deal-pill.five { background: #e11d48; color: #fff3a1; font-size: 16px; }
+    .deal-pill small { display: block; font-size: 11px; font-weight: 700; opacity: 0.92; }
+
+    /* Section Header Bar (Ichiban Kuji Style) */
+    .sec-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-tac);
-      font-size: 14px;
-      letter-spacing: 0.18em;
-      color: var(--gold-light);
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      background: linear-gradient(90deg, var(--gold) 0%, #f59e0b 65%, transparent 100%);
+      color: #0b0d0f;
       padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255, 45, 45, 0.2);
-      border: 1px solid rgba(255, 45, 45, 0.7);
-      color: #ff8e8e;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-    }
-
-    .hero-title {
-      text-align: center;
-      margin-top: 2px;
-    }
-
-    .hero-title .en {
-      font-family: var(--font-tac);
-      font-size: 24px;
-      letter-spacing: 0.14em;
-      color: #ffffff;
-      opacity: 0.92;
-    }
-
-    .hero-title h1 {
-      margin: 4px 0 6px;
-      font-size: 62px;
-      line-height: 1.05;
+      border-radius: 4px;
       font-weight: 900;
-      letter-spacing: 0.04em;
-      background: linear-gradient(135deg, #fff6c2 0%, #ffd34d 45%, #f2a900 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 6px 20px rgba(242, 169, 0, 0.45));
+      font-size: 15px;
+      letter-spacing: 0.05em;
     }
 
-    .hero-banner {
-      display: inline-block;
-      margin: 4px auto 0;
-      padding: 8px 26px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      border: 2px solid var(--gold-light);
-      color: #ffffff;
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45);
-    }
-
-    .hero-banner em {
-      font-style: normal;
+    .sec-bar span.right {
+      background: #0b0d0f;
       color: var(--gold-light);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-family: var(--font-tac);
+      letter-spacing: 0.08em;
     }
 
-    /* Section labels */
-    .sec-label {
+    /* Top Row: 3 SP Prizes */
+    .sp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kuji-card {
+      position: relative;
+      background: #ffffff;
+      color: #111827;
+      border: 3px solid var(--gold);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .kuji-badge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #ffffff;
+      font-family: var(--font-tac);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-bottom-right-radius: 8px;
+      z-index: 2;
+    }
+
+    .kuji-badge.gold { background: linear-gradient(135deg, #d97706, #fbbf24); color: #0b0d0f; }
+    .kuji-badge.blue { background: #2563eb; color: #ffffff; }
+    .kuji-badge.pink { background: #db2777; color: #ffffff; }
+
+    .kuji-qty {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      background: rgba(11, 13, 15, 0.85);
+      color: #fff3a1;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .kuji-pic {
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .kuji-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .kuji-info {
+      background: #0f141b;
+      color: #ffffff;
+      padding: 6px 8px 7px;
+      text-align: center;
+      border-top: 2px solid var(--gold);
+    }
+
+    .kuji-info .t {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kuji-info .v {
       font-family: var(--font-tac);
-      font-size: 16px;
-      letter-spacing: 0.12em;
+      font-size: 13px;
       color: var(--gold-light);
-      margin-bottom: 10px;
+      margin-top: 1px;
     }
 
-    .sec-label::before,
-    .sec-label::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(242, 169, 0, 0.65), transparent);
-    }
-
-    /* LAST ONE Hero Banner */
-    .lastone-box {
+    /* Middle Lineup Grid: A-F (6 cards = 3x2) */
+    .lineup-6 {
       display: grid;
-      grid-template-columns: 160px 1fr;
-      gap: 20px;
-      align-items: center;
-      padding: 16px 22px;
-      border-radius: 10px;
-      border: 2.5px solid var(--sky);
-      background:
-        radial-gradient(circle at 18% 50%, rgba(110, 198, 255, 0.34), transparent 60%),
-        radial-gradient(circle at 90% 50%, rgba(255, 211, 77, 0.22), transparent 60%),
-        rgba(12, 22, 34, 0.92);
-      box-shadow: 0 0 36px rgba(110, 198, 255, 0.32);
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
     }
 
-    .lastone-img {
-      width: 156px;
-      height: 156px;
+    .mini-kuji {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-kuji .b {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--gold);
+      color: #0b0d0f;
+      font-family: var(--font-tac);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-bottom-right-radius: 5px;
+      z-index: 2;
+    }
+
+    .mini-kuji .p {
+      aspect-ratio: 1 / 1;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-kuji img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .mini-kuji .n {
+      background: #0f141b;
+      color: #f4f1e6;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Lower Prizes Summary Strip (G-N + 媽咪賞) */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .lower-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 211, 77, 0.4);
+      border-radius: 6px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lower-tag {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #ffffff;
+      font-family: var(--font-tac);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lower-tag.pink { background: #ec4899; }
+    .lower-tag.gray { background: #475569; }
+    .lower-tag.gold { background: var(--gold); color: #0b0d0f; }
+
+    .lower-text {
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    .lower-text .name {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lower-text .cnt {
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+
+    /* Giant LAST ONE Banner (Classic Store Footer Highlight) */
+    .lastone-banner {
+      display: grid;
+      grid-template-columns: 120px 1fr 112px;
+      gap: 14px;
+      align-items: center;
+      background:
+        radial-gradient(circle at 12% 50%, rgba(56, 189, 248, 0.42), transparent 65%),
+        linear-gradient(135deg, #0c2338 0%, #111827 65%, #1e1b4b 100%);
+      border: 4px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+    }
+
+    .lo-pic {
+      width: 116px;
+      height: 116px;
       border-radius: 50%;
       background: #ffffff;
       border: 3px solid var(--gold-light);
@@ -225,259 +457,73 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      box-shadow: 0 0 24px rgba(110, 198, 255, 0.5);
     }
 
-    .lastone-img img {
+    .lo-pic img {
       width: 88%;
       height: 88%;
       object-fit: contain;
     }
 
-    .lastone-pill {
+    .lo-badge {
       display: inline-block;
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--sky), var(--gold-light), var(--pink));
+      background: linear-gradient(135deg, #38bdf8, #ffd34d, #f472b6);
       color: #0b0d0f;
       font-family: var(--font-tac);
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
-    }
-
-    .lastone-text h2 {
-      margin: 0 0 6px;
-      font-size: 28px;
-      line-height: 1.2;
-      color: #ffffff;
-    }
-
-    .lastone-text p {
-      margin: 0;
-      font-size: 15px;
-      color: #b7e4ff;
-      font-weight: 700;
-    }
-
-    /* Triple SP Row */
-    .sp-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-
-    .sp-card {
-      background: rgba(15, 20, 26, 0.94);
-      border: 2px solid var(--gold);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-    }
-
-    .sp-pic {
-      aspect-ratio: 4 / 3;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 6px;
-    }
-
-    .sp-pic img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .sp-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      padding: 3px 9px;
-      border-radius: 4px;
-      background: linear-gradient(135deg, var(--gold), #fff1a8);
-      color: #0b0d0f;
-      font-family: var(--font-tac);
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-    }
-
-    .sp-cap {
-      padding: 9px 10px 10px;
-      text-align: center;
-    }
-
-    .sp-cap .name {
-      font-size: 14.5px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.25;
-    }
-
-    .sp-cap .val {
-      margin-top: 3px;
-      font-family: var(--font-tac);
-      font-size: 15px;
-      color: var(--gold-light);
-    }
-
-    /* Mini Strip of A-J Highlight Prizes */
-    .mini-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-    }
-
-    .mini-item {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      overflow: hidden;
-      text-align: center;
-    }
-
-    .mini-item .pic {
-      aspect-ratio: 1 / 1;
-      background: #ffffff;
-      padding: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mini-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .mini-item span {
-      display: block;
-      padding: 4px 2px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #f4f1e6;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Pricing Bar */
-    .pricing-strip {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr 1.3fr;
-      gap: 10px;
-    }
-
-    .price-box {
-      border-radius: 8px;
-      padding: 12px 10px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .price-box.free {
-      background: linear-gradient(135deg, #059669, #34d399);
-      color: #052016;
-    }
-
-    .price-box.one {
-      background: linear-gradient(135deg, var(--gold), var(--gold-light));
-      color: #0b0d0f;
-    }
-
-    .price-box.three {
-      background: linear-gradient(135deg, #2563eb, var(--zone));
-      color: #ffffff;
-    }
-
-    .price-box.five {
-      background: linear-gradient(135deg, #b91c1c, #ef4444);
-      color: #ffffff;
-      border: 2px solid var(--gold-light);
-    }
-
-    .price-box .lbl {
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .price-box .amt {
-      font-family: var(--font-tac);
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.05;
-    }
-
-    .price-box .sub {
-      font-size: 11.5px;
-      font-weight: 900;
-      opacity: 0.92;
-    }
-
-    /* Footer QR + Call to Action */
-    .footer-cta {
-      margin-top: auto;
-      display: grid;
-      grid-template-columns: 1fr 132px;
-      gap: 18px;
-      align-items: center;
-      padding: 16px 22px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(242, 169, 0, 0.45);
-    }
-
-    .cta-text .big {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--gold-light);
-      margin-bottom: 6px;
-    }
-
-    .cta-text .list {
       font-size: 14px;
-      line-height: 1.65;
-      color: rgba(244, 241, 230, 0.88);
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 999px;
+      margin-bottom: 4px;
     }
 
-    .cta-text .url {
-      margin-top: 8px;
-      display: inline-block;
-      font-family: var(--font-tac);
-      font-size: 19px;
-      letter-spacing: 0.08em;
+    .lo-text h2 {
+      margin: 0 0 4px;
+      font-size: 23px;
       color: #ffffff;
-      padding: 3px 10px;
-      background: rgba(242, 169, 0, 0.18);
-      border-left: 3px solid var(--gold);
+      line-height: 1.2;
     }
 
-    .qr-box {
-      width: 132px;
-      height: 132px;
+    .lo-text p {
+      margin: 0;
+      font-size: 13px;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .qr-wrap {
+      width: 110px;
+      height: 110px;
       background: #ffffff;
-      padding: 8px;
+      padding: 6px;
       border-radius: 8px;
-      border: 2px solid var(--gold);
+      border: 2px solid var(--gold-light);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    .qr-box img {
+    .qr-wrap img {
       width: 100%;
       height: 100%;
       display: block;
+    }
+
+    .poster-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      padding: 0 4px;
+    }
+
+    .poster-foot strong {
+      color: var(--gold-light);
+      font-family: var(--font-tac);
+      letter-spacing: 0.08em;
+      font-size: 14px;
     }
 
     @media print {
@@ -485,7 +531,7 @@
       .toolbar { display: none; }
       .poster {
         margin: 0;
-        border: none;
+        border: 4px solid var(--gold);
         box-shadow: none;
         width: 100%;
         min-height: 100vh;
@@ -500,130 +546,118 @@
 <body>
   <div class="toolbar">
     <a class="tool-btn" href="./index.html">← 返回抽獎網站</a>
-    <button class="tool-btn primary" type="button" onclick="window.print()">🖨 列印 / 存成 PDF 海報</button>
+    <button class="tool-btn primary" type="button" onclick="window.print()">🖨 列印 / 存成 PDF 店頭海報</button>
   </div>
 
   <article class="poster">
-    <div class="radar-bg"></div>
-    <div class="hazard"></div>
-
-    <div class="poster-inner">
-      <div class="top-kicker">
-        <span>2026BD.SHIUVERSE.COM // AGE 35 SPECIAL DROP</span>
-        <span class="live-pill">● TOTAL 150 DRAWS</span>
+    <!-- Classic Japanese Store Poster Burst Header -->
+    <header class="shop-header">
+      <div>
+        <span class="header-kicker">GARY'S 35TH BIRTHDAY // SPECIAL ICHIBAN KUJI</span>
+        <h1>空投<em>一番賞</em></h1>
+        <div class="header-sub">超過五萬元大獎等你帶回家！全場共 150 抽</div>
       </div>
 
-      <div class="hero-title">
-        <div class="en">GARY'S 35TH BIRTHDAY PARTY</div>
-        <h1>空投一番賞</h1>
-        <div class="hero-banner">超過 <em>五萬元大獎</em> 等你帶回家！</div>
+      <div class="price-sticker">
+        <span class="ps-top">1 回</span>
+        <span class="ps-amt">$150</span>
+        <span class="ps-deal">5回 $600<br />買四送一！</span>
+      </div>
+    </header>
+
+    <div class="body-wrap">
+      <!-- Deal Highlights -->
+      <div class="deal-bar">
+        <div class="deal-pill free">🎁 入場免費抽 FREE<small>每人限領 1 抽體驗</small></div>
+        <div class="deal-pill three">🔥 3 連抽 NT$450<small>信號槍連開 3 發</small></div>
+        <div class="deal-pill five">💥 5 連抽 NT$600（買四送一）<small>🏆 猜歌大賽冠軍再送 3 抽</small></div>
       </div>
 
-      <!-- LAST ONE Giant Hachiware -->
-      <div class="lastone-box">
-        <div class="lastone-img">
+      <!-- SP Prizes -->
+      <div class="sec-bar">
+        <span>三大鎮店 SP 神賞（SP-1 ～ SP-3）</span>
+        <span class="right">TOP PRIZES</span>
+      </div>
+      <div class="sp-grid">
+        <div class="kuji-card">
+          <span class="kuji-badge">SP-1</span>
+          <span class="kuji-qty">全1種</span>
+          <div class="kuji-pic"><img src="./assets/prize-sp-dmg.jpg" alt="黑魔導女孩" /></div>
+          <div class="kuji-info">
+            <div class="t">壽屋 1/7 黑魔導女孩</div>
+            <div class="v">最高預估 NT$3,600</div>
+          </div>
+        </div>
+        <div class="kuji-card">
+          <span class="kuji-badge">SP-2</span>
+          <span class="kuji-qty">全1種</span>
+          <div class="kuji-pic"><img src="./assets/prize-sp-jingcheng.jpg?v=3" alt="京城之霜" /></div>
+          <div class="kuji-info">
+            <div class="t">京城之霜 頂級雙盒組</div>
+            <div class="v">官方牌價 NT$3,240</div>
+          </div>
+        </div>
+        <div class="kuji-card">
+          <span class="kuji-badge">SP-3</span>
+          <span class="kuji-qty">全1種</span>
+          <div class="kuji-pic"><img src="./assets/prize-sp-ezreal.jpg?v=2" alt="脈衝火焰伊澤瑞爾" /></div>
+          <div class="kuji-info">
+            <div class="t">脈衝火焰 伊澤瑞爾</div>
+            <div class="v">最高預估 NT$2,500</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A-F Lineup -->
+      <div class="sec-bar">
+        <span>A ～ F 賞 一番賞 ＆ 大型公仔</span>
+        <span class="right">各 1 種・共 6 隻</span>
+      </div>
+      <div class="lineup-6">
+        <div class="mini-kuji"><span class="b">A賞</span><div class="p"><img src="./assets/prize-a-josuke.jpg" alt="東方仗助" /></div><div class="n">東方仗助</div></div>
+        <div class="mini-kuji"><span class="b">B賞</span><div class="p"><img src="./assets/prize-b-jonouchi.jpg" alt="城之內" /></div><div class="n">城之內黏土人</div></div>
+        <div class="mini-kuji"><span class="b">C賞</span><div class="p"><img src="./assets/prize-b-joseph.jpg" alt="喬瑟夫" /></div><div class="n">喬瑟夫</div></div>
+        <div class="mini-kuji"><span class="b">D賞</span><div class="p"><img src="./assets/prize-c-jonathan.jpg" alt="喬納森" /></div><div class="n">喬納森</div></div>
+        <div class="mini-kuji"><span class="b">E賞</span><div class="p"><img src="./assets/prize-d-hinata.png" alt="日向翔陽" /></div><div class="n">日向翔陽</div></div>
+        <div class="mini-kuji"><span class="b">F賞</span><div class="p"><img src="./assets/prize-e-killua.jpg" alt="奇犽" /></div><div class="n">Grandista 奇犽</div></div>
+      </div>
+
+      <!-- G-N + 媽咪賞 -->
+      <div class="sec-bar">
+        <span>G ～ N 賞 聯名大娃娃 ＆ 景品 ＆ 戰術補給</span>
+        <span class="right">先抽先選・人人有獎</span>
+      </div>
+      <div class="lower-grid">
+        <div class="lower-box"><span class="lower-tag pink">G賞</span><div class="lower-text"><div class="name">三麗鷗×吉伊 BIG</div><div class="cnt">庫洛米小桃/Kitty小八 (2)</div></div></div>
+        <div class="lower-box"><span class="lower-tag">H賞</span><div class="lower-text"><div class="name">日版人氣景品公仔</div><div class="cnt">爆豪/宿儺/善逸/大法師 (11)</div></div></div>
+        <div class="lower-box"><span class="lower-tag">I賞</span><div class="lower-text"><div class="name">哆啦A夢 50cm BIG</div><div class="cnt">水手帽超巨型娃娃 (1)</div></div></div>
+        <div class="lower-box"><span class="lower-tag">J賞</span><div class="lower-text"><div class="name">寶可夢＆貓福珊迪</div><div class="cnt">含布丁狗共 7 隻自選</div></div></div>
+        <div class="lower-box"><span class="lower-tag pink">K賞</span><div class="lower-text"><div class="name">吉伊＆小八吊飾</div><div class="cnt">兩系列全身絨毛 (10)</div></div></div>
+        <div class="lower-box"><span class="lower-tag gray">L賞</span><div class="lower-text"><div class="name">日版一番賞小獎</div><div class="cnt">巨人/海賊/排球/JOJO (46)</div></div></div>
+        <div class="lower-box"><span class="lower-tag gray">M賞</span><div class="lower-text"><div class="name">康是美 咒術小獎</div><div class="cnt">懷玉・玉折盲袋 (39)</div></div></div>
+        <div class="lower-box"><span class="lower-tag gold">N/媽</span><div class="lower-text"><div class="name">PUBG 周邊＋媽咪賞</div><div class="cnt">紅牛補給(23)／刀叉維尼(2)</div></div></div>
+      </div>
+
+      <!-- LAST ONE Banner + QR Code -->
+      <div class="lastone-banner">
+        <div class="lo-pic">
           <img src="./assets/prize-sp-hachiware.jpg" alt="LAST ONE 超大小八娃娃" />
         </div>
-        <div class="lastone-text">
-          <span class="lastone-pill">👑 LAST ONE 最後賞</span>
+        <div class="lo-text">
+          <span class="lo-badge">👑 LAST ONE 最後賞（不佔籤數）</span>
           <h2>ちいかわ 超 BIG 小八娃娃（48cm）</h2>
-          <p>不佔一般籤數！抽完第 150 抽清台英雄直接免費抱回家！</p>
+          <p>最後 1 抽清台者直接免費抱走！掃右邊 QR Code 即時看剩餘籤數 →</p>
+        </div>
+        <div class="qr-wrap">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fkuji.shiuverse.com" alt="QR Code" />
         </div>
       </div>
 
-      <!-- Triple SP Prizes -->
-      <div>
-        <div class="sec-label">TOP 3 SP PRIZES // 三大鎮店神賞</div>
-        <div class="sp-row">
-          <div class="sp-card">
-            <div class="sp-pic">
-              <span class="sp-tag">SP-1 賞</span>
-              <img src="./assets/prize-sp-dmg.jpg" alt="壽屋 1/7 黑魔導女孩" />
-            </div>
-            <div class="sp-cap">
-              <div class="name">壽屋 1/7 黑魔導女孩</div>
-              <div class="val">最高預估 NT$3,600</div>
-            </div>
-          </div>
-
-          <div class="sp-card">
-            <div class="sp-pic">
-              <span class="sp-tag">SP-2 賞</span>
-              <img src="./assets/prize-sp-jingcheng.jpg?v=3" alt="京城之霜雙盒組" />
-            </div>
-            <div class="sp-cap">
-              <div class="name">京城之霜 頂級雙盒組</div>
-              <div class="val">官方牌價 NT$3,240</div>
-            </div>
-          </div>
-
-          <div class="sp-card">
-            <div class="sp-pic">
-              <span class="sp-tag">SP-3 賞</span>
-              <img src="./assets/prize-sp-ezreal.jpg?v=2" alt="脈衝火焰 伊澤瑞爾" />
-            </div>
-            <div class="sp-cap">
-              <div class="name">脈衝火焰 伊澤瑞爾</div>
-              <div class="val">最高預估 NT$2,500</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- More Hot Prizes Strip -->
-      <div>
-        <div class="sec-label">MORE HOT LOOT // 人氣公仔 ＆ 聯名娃娃</div>
-        <div class="mini-strip">
-          <div class="mini-item"><div class="pic"><img src="./assets/prize-a-josuke.jpg" alt="東方仗助" /></div><span>A 東方仗助</span></div>
-          <div class="mini-item"><div class="pic"><img src="./assets/prize-b-jonouchi.jpg" alt="城之內" /></div><span>B 城之內</span></div>
-          <div class="mini-item"><div class="pic"><img src="./assets/prize-d-hinata.png" alt="日向翔陽" /></div><span>E 日向翔陽</span></div>
-          <div class="mini-item"><div class="pic"><img src="./assets/prize-e-killua.jpg" alt="奇犽" /></div><span>F 奇犽</span></div>
-          <div class="mini-item"><div class="pic"><img src="./assets/prize-f-kuromi.jpg?v=2" alt="小桃庫洛米" /></div><span>G 三麗鷗吉伊</span></div>
-          <div class="mini-item"><div class="pic"><img src="./assets/prize-g-doraemon.jpg?v=2" alt="哆啦A夢" /></div><span>I 哆啦A夢</span></div>
-        </div>
-      </div>
-
-      <!-- Pricing -->
-      <div class="pricing-strip">
-        <div class="price-box free">
-          <span class="lbl">🎁 入場免費抽 ×1</span>
-          <span class="amt">FREE</span>
-          <span class="sub">每人限領一次</span>
-        </div>
-        <div class="price-box one">
-          <span class="lbl">🔫 單抽 ×1</span>
-          <span class="amt">NT$150</span>
-          <span class="sub">輕鬆試手氣</span>
-        </div>
-        <div class="price-box three">
-          <span class="lbl">🔥 三連抽 ×3</span>
-          <span class="amt">NT$450</span>
-          <span class="sub">連開 3 槍</span>
-        </div>
-        <div class="price-box five">
-          <span class="lbl">💥 五連抽 ×5</span>
-          <span class="amt">NT$600</span>
-          <span class="sub">買四送一最划算！</span>
-        </div>
-      </div>
-
-      <!-- CTA + QR -->
-      <div class="footer-cta">
-        <div class="cta-text">
-          <div class="big">🏆 猜歌大賽冠軍再送「免費 3 抽」！</div>
-          <div class="list">
-            全場 <b>150 抽</b> 實物補給・含 <b>JOJO／遊戲王／排球／獵人／鬼滅／我英／三麗鷗吉伊卡哇／寶可夢／貓福珊迪／媽咪賞／PUBG 能量飲料周邊</b>！<br />
-            掃描右側 QR Code 或直接至現場 iPad mini 輪流開抽！
-          </div>
-          <div class="url">https://kuji.shiuverse.com</div>
-        </div>
-        <div class="qr-box">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https%3A%2F%2Fkuji.shiuverse.com" alt="QR Code to kuji.shiuverse.com" />
-        </div>
+      <div class="poster-foot">
+        <span>※ 現場以 iPad mini 輪流開抽・所有獎品數量有限抽完為止</span>
+        <strong>HTTPS://KUJI.SHIUVERSE.COM</strong>
       </div>
     </div>
-
-    <div class="hazard" style="margin-top:20px;"></div>
   </article>
 </body>
 </html>
