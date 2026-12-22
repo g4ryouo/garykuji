@@ -3,7 +3,7 @@
    Flare Gun -> Parachute Drop -> Auto-Open Crate -> Tier-Specific Pop Engine
    ========================================================================== */
 
-const STORAGE_KEY = 'gary35_pubg_kuji_v33';
+const STORAGE_KEY = 'gary35_pubg_kuji_v34';
 // Weight for each SP ticket relative to ordinary tickets.
 // With 147 ordinary tickets and three SP tickets, each SP starts at 0.4%.
 const SP_TICKET_WEIGHT = 147 * 0.004 / (1 - 3 * 0.004);
@@ -386,7 +386,7 @@ const DEFAULT_PRIZES = [
     subtitle: '五條悟＆夏油傑高專篇｜相框磁鐵・搖搖壓克力立牌盲袋',
     description: '康是美限定《咒術迴戰》最強集結盲抽小獎！包含經典瞬間相框磁鐵、搖搖壓克力立牌吊飾等未拆盲袋（壽星認證的小垃圾也是滿滿的愛 😂）。',
     maxValue: 100,
-    total: 37,
+    total: 38,
     category: 'curse',
     contain: false,
     image: './assets/prize-j-cosmed.webp',
