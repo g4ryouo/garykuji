@@ -25,20 +25,20 @@
     .card::after { height: 2mm; }
     .group { top: 4.5mm; right: 4mm; background: var(--group); color: #090b0d; border: 0; font-weight: 900; }
     .equipment-row { position: absolute; inset: 11mm 2.5mm 2.5mm; display: grid; grid-template-columns: 29mm minmax(0,1fr); gap: 1.5mm; align-items: center; }
-    .equipment { position: absolute; top: calc(50% + 1mm); transform: translateY(-50%); width: 29mm; display: grid; place-items: center; gap: .6mm; color: #ffd34d; font: 700 7pt/1 "Oswald", sans-serif; letter-spacing: .04em; }
-    .equipment-icon { width: 28mm; aspect-ratio: 1; background-image: url('./assets/namecard-equipment.png?v=2'); background-size: 400% 200%; border: 1px dashed #f2a900; border-radius: 50%; image-rendering: pixelated; }
-    .identity { grid-column: 2; width: 100%; align-self: stretch; display: flex; align-items: center; justify-content: center; padding-bottom: 1mm; }
+    .equipment { grid-column: 1; grid-row: 1; align-self: center; width: 29mm; margin-top: 2mm; display: grid; place-items: center; gap: .6mm; color: #ffd34d; font: 700 7pt/1 "Oswald", sans-serif; letter-spacing: .04em; }
+    .equipment-icon { display: block; width: 28mm; height: 28mm; object-fit: contain; border: 1px dashed #f2a900; border-radius: 50%; image-rendering: pixelated; }
+    .identity { grid-column: 2; grid-row: 1; width: 100%; align-self: stretch; display: flex; align-items: center; justify-content: center; padding-bottom: 1mm; }
     .identity canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
     .diet { position: absolute; bottom: 3mm; left: 33mm; right: 3mm; display: flex; justify-content: center; align-items: center; }
     .diet span { padding: .8mm 2mm; background: #ffcf66; color: #11161c; font-size: 9pt; font-weight: 900; }
     .card.has-diet .identity { padding-bottom: 5mm; }
     .diet .allergy { background: #ff2d2d; color: #fff; }
-    @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } body { background: #fff; } .sheet { margin: 0; display: block; } .page { break-after: page; } .page:last-child { break-after: auto; } .card { break-inside: avoid; } .equipment { top: 3.5mm; transform: none; } }
+    @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } body { background: #fff; } .sheet { margin: 0; display: block; } .page { break-after: page; } .page:last-child { break-after: auto; } .card { break-inside: avoid; } }
   </style>
 </head>
 <body>
   <main class="sheet" aria-label="生日趴現場名牌">
-    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY<br>空投一番賞 // PLAYER TAG</div><div class="group"></div><div class="equipment-row"><div class="equipment"><div class="equipment-icon"></div><span></span></div><div class="identity"></div></div><div class="diet"></div></article></template>
+    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY<br>空投一番賞 // PLAYER TAG</div><div class="group"></div><div class="equipment-row"><div class="equipment"><img class="equipment-icon" alt=""><span></span></div><div class="identity"></div></div><div class="diet"></div></article></template>
   </main>
   <script>
     const sheet = document.querySelector('.sheet');
@@ -92,13 +92,7 @@
         document.fonts.load(nameFont, nick).then(() => paintPixelName(nameCanvas, nick)).catch(() => {});
         const item = label === '壽星' ? 1 : (index + 1) % equipment.length;
         const icon = card.querySelector('.equipment-icon');
-        if (item >= 8) {
-          icon.style.backgroundImage = "url('./assets/namecard-backpacks.png')";
-          icon.style.backgroundSize = '300% 100%';
-          icon.style.backgroundPosition = `${(item - 8) * 50}% 0%`;
-        } else {
-          icon.style.backgroundPosition = `${(item % 4) / 3 * 100}% ${Math.floor(item / 4) * 100}%`;
-        }
+        icon.src = `./assets/namecard-icons/item-${item}.png`;
         card.querySelector('.equipment span').textContent = equipment[item];
         if (diet) {
           card.classList.add('has-diet');
