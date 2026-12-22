@@ -9,7 +9,8 @@
     @page { size: A4; margin: 12mm; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #0b0f12; color: #f4f1e6; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-    .sheet { width: 186mm; margin: 12mm auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm; }
+    .sheet { width: 186mm; margin: 12mm auto; display: flex; flex-direction: column; gap: 5mm; }
+    .page { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5mm; }
     .card { height: 49mm; position: relative; overflow: hidden; padding: 4mm 5mm 3mm; border: .35mm solid #766025; background: radial-gradient(ellipse at 100% 0%, #302815, transparent 65%), linear-gradient(135deg, #11161c, #07090b); display: flex; flex-direction: column; }
     .card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 3px, #fff 4px, transparent 5px); opacity: .035; pointer-events: none; }
     .card::after { content: ""; position: absolute; width: 48mm; height: 48mm; right: -18mm; bottom: -25mm; border-radius: 50%; border: 1.2mm solid currentColor; opacity: .18; }
@@ -19,16 +20,20 @@
     .host { --group: #ffd34d; }
     .eyebrow { font: 700 7pt/1.4 "Oswald", sans-serif; letter-spacing: .11em; color: #ffd34d; }
     .group { position: absolute; right: 5mm; top: 4mm; font: 700 10pt/1.2 "Oswald", "Noto Sans TC", sans-serif; color: var(--group); border: .3mm solid var(--group); padding: 1mm 2mm; }
-    .card { background-color: #0b0d0f; background-image: linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size: 4mm 4mm; border-color: var(--group); }
-    .equipment-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 28mm minmax(0,1fr); gap: 3mm; align-items: center; }
+    .card { background-color: #0b0d0f; background-image: linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px); background-size: 3mm 3mm; border: .5mm solid #f2a900; padding: 5mm 4mm 3mm; }
+    .card::before { inset: 3mm 2mm 2mm; background: linear-gradient(#ffd34d,#ffd34d) left top/4mm .6mm,linear-gradient(#ffd34d,#ffd34d) left top/.6mm 4mm,linear-gradient(#ffd34d,#ffd34d) right bottom/4mm .6mm,linear-gradient(#ffd34d,#ffd34d) right bottom/.6mm 4mm; background-repeat: no-repeat; opacity: 1; }
+    .card::after { height: 2mm; }
+    .group { top: 4.5mm; right: 4mm; background: var(--group); color: #090b0d; border: 0; font-weight: 900; }
+    .equipment-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 27mm minmax(0,1fr); gap: 2mm; align-items: center; }
     .equipment { display: grid; place-items: center; gap: 1mm; color: #ffd34d; font: 700 8pt/1 "Oswald", sans-serif; letter-spacing: .04em; }
-    .equipment-icon { width: 26mm; aspect-ratio: 1; background-image: url('./assets/namecard-equipment.png'); background-size: 400% 200%; border: 1px solid #f2a90070; }
-    .identity { display: flex; justify-content: center; align-items: center; color: #ffd34d; font: 900 36pt/1.12 "Oswald", "Noto Sans TC", "Microsoft JhengHei", sans-serif; text-align: center; white-space: nowrap; }
+    .equipment-icon { width: 25mm; aspect-ratio: 1; background-image: url('./assets/namecard-equipment.png?v=2'); background-size: 400% 200%; border: 1px dashed #f2a900; border-radius: 50%; }
+    .identity { display: flex; justify-content: center; align-items: center; color: #ffd34d; font: 900 44pt/1.12 "Oswald", "Noto Sans TC", "Microsoft JhengHei", sans-serif; text-align: center; white-space: nowrap; }
+    .identity.latin { font-size: 32pt; }
     .identity.long { font-size: 25pt; }
     .diet { display: flex; justify-content: center; min-height: 7mm; align-items: center; }
     .diet span { padding: 1mm 3mm; background: #ffcf66; color: #11161c; font-size: 10pt; font-weight: 900; }
     .diet .allergy { background: #ff2d2d; color: #fff; }
-    @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } body { background: #fff; } .sheet { margin: 0; } .card { break-inside: avoid; } }
+    @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } body { background: #fff; } .sheet { margin: 0; display: block; } .page { break-after: page; } .page:last-child { break-after: auto; } .card { break-inside: avoid; } }
   </style>
 </head>
 <body>
@@ -42,13 +47,20 @@
       ['IMBA','Mathew','梁廷達',''], ['麻吉們','ZOD','張博誠',''], ['IMBA','Andy','Andy Tsai',''], ['IMBA','Anne','宋安妮',''], ['IMBA','Hayes','蔡宇軒','不喝酒'], ['麻吉們','宏彬','',''], ['IMBA','KaiKai','許庭愷','司機｜不喝酒'], ['麻吉們','承儒','吳承儒',''], ['壽星','旭寶','陳冠旭',''], ['IMBA','Connie','邱郁庭','不吃海鮮'], ['IMBA','Mike','',''], ['IMBA','Koning','',''], ['麻吉們','二哈','吳政霆','不喝酒'], ['麻吉們','烏龍','莊子鈞','生魚片不吃｜炙燒可'], ['IMBA','Nicky','Nicky Pacl','素食'], ['麻吉們','小恩','',''], ['麻吉們','凱爾','',''], ['IMBA','Emily','',''], ['麻吉們','尚尚','',''], ['IMBA','Cindy','柳昕逸',''], ['麻吉們','濱濱','周澗濱',''], ['麻吉們','Lyla','楊雅琍',''], ['麻吉們','Danny','','海鮮過敏']
     ];
     const equipment = ['LV.1 HELMET','AIRDROP','PAN','RIFLE','FLARE GUN','5.56 MM','7.62 MM','LV.2 HELMET','LV.1 PACK','LV.2 PACK','LV.3 PACK'];
+    let page;
     for (const [index, [label, nick, real, diet]] of people.entries()) {
+        if (index % 10 === 0) {
+          page = document.createElement('section');
+          page.className = 'page';
+          sheet.appendChild(page);
+        }
         const card = template.content.firstElementChild.cloneNode(true);
         const group = nick === 'KaiKai' ? '麻吉們' : label;
         card.classList.add(group === 'IMBA' ? 'imba' : group === '壽星' ? 'host' : 'maji');
         card.querySelector('.group').textContent = group;
         const identity = card.querySelector('.identity');
         identity.textContent = nick;
+        identity.classList.toggle('latin', /^[A-Za-z]+$/.test(nick));
         identity.classList.toggle('long', nick.length > 4);
         const item = label === '壽星' ? 1 : (index + 1) % equipment.length;
         const icon = card.querySelector('.equipment-icon');
@@ -61,7 +73,7 @@
         }
         card.querySelector('.equipment span').textContent = equipment[item];
         if (diet) card.querySelector('.diet').innerHTML = `<span class="${diet.includes('過敏') ? 'allergy' : ''}">${diet}</span>`;
-        sheet.appendChild(card);
+        page.appendChild(card);
     }
   </script>
 </body>
