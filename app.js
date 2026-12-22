@@ -309,7 +309,7 @@ const DEFAULT_PRIZES = [
     total: 6,
     category: 'mid',
     contain: true,
-    image: './assets/prize-j-pokemon-only.jpg?v=4',
+    image: './assets/prize-j-pokemon-only.jpg?v=5',
     callout: 'POKÉMON & CUTE PLUSH DROP!',
     flavor: '🐉 寶可夢＆布丁狗 6 選 1！',
     beamColor: 'rgba(255, 211, 77, 0.85)',
