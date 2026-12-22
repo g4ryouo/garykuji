@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gary's 35th Birthday｜空投一番賞 現場海報</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0d10;
+      --gold: #f2a900;
+      --gold-light: #ffd34d;
+      --danger: #ff3b30;
+      --zone: #4d8dff;
+      --sky: #6ec6ff;
+      --pink: #ff8fb1;
+      --green: #10b981;
+      --text: #f4f1e6;
+      --font-tac: "Oswald", "Noto Sans TC", sans-serif;
+      --font-body: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #050709;
+      color: var(--text);
+      font-family: var(--font-body);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      padding: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .tool-btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1px solid rgba(242, 169, 0, 0.6);
+      background: #141920;
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .tool-btn.primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #0b0d0f;
+    }
+
+    /* A4 / Vertical Poster Ratio */
+    .poster {
+      position: relative;
+      width: 794px;
+      min-height: 1123px;
+      background:
+        radial-gradient(ellipse 80% 35% at 50% 0%, rgba(242, 169, 0, 0.24), transparent 70%),
+        radial-gradient(ellipse 65% 40% at 88% 92%, rgba(255, 45, 45, 0.22), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 12% 88%, rgba(77, 141, 255, 0.18), transparent 65%),
+        linear-gradient(180deg, #0d1410 0%, #0b0d0f 55%, #090706 100%);
+      border: 3px solid var(--gold);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(242, 169, 0, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0 0 28px;
+      margin-bottom: 40px;
+    }
+
+    .radar-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(242, 169, 0, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 169, 0, 0.08) 1px, transparent 1px);
+      background-size: 30px 30px;
+      pointer-events: none;
+    }
+
+    .hazard {
+      height: 12px;
+      width: 100%;
+      background: repeating-linear-gradient(-45deg, var(--gold), var(--gold) 14px, #121417 14px, #121417 28px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .poster-inner {
+      position: relative;
+      z-index: 2;
+      padding: 26px 34px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* Header */
+    .top-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-tac);
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: var(--gold-light);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 45, 45, 0.2);
+      border: 1px solid rgba(255, 45, 45, 0.7);
+      color: #ff8e8e;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .hero-title {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .hero-title .en {
+      font-family: var(--font-tac);
+      font-size: 24px;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      opacity: 0.92;
+    }
+
+    .hero-title h1 {
+      margin: 4px 0 6px;
+      font-size: 62px;
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #fff6c2 0%, #ffd34d 45%, #f2a900 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(242, 169, 0, 0.45));
+    }
+
+    .hero-banner {
+      display: inline-block;
+      margin: 4px auto 0;
+      padding: 8px 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border: 2px solid var(--gold-light);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45);
+    }
+
+    .hero-banner em {
+      font-style: normal;
+      color: var(--gold-light);
+    }
+
+    /* Section labels */
+    .sec-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-tac);
+      font-size: 16px;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .sec-label::before,
+    .sec-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(242, 169, 0, 0.65), transparent);
+    }
+
+    /* LAST ONE Hero Banner */
+    .lastone-box {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 16px 22px;
+      border-radius: 10px;
+      border: 2.5px solid var(--sky);
+      background:
+        radial-gradient(circle at 18% 50%, rgba(110, 198, 255, 0.34), transparent 60%),
+        radial-gradient(circle at 90% 50%, rgba(255, 211, 77, 0.22), transparent 60%),
+        rgba(12, 22, 34, 0.92);
+      box-shadow: 0 0 36px rgba(110, 198, 255, 0.32);
+    }
+
+    .lastone-img {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(110, 198, 255, 0.5);
+    }
+
+    .lastone-img img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+    }
+
+    .lastone-pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--sky), var(--gold-light), var(--pink));
+      color: #0b0d0f;
+      font-family: var(--font-tac);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .lastone-text h2 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .lastone-text p {
+      margin: 0;
+      font-size: 15px;
+      color: #b7e4ff;
+      font-weight: 700;
+    }
+
+    /* Triple SP Row */
+    .sp-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .sp-card {
+      background: rgba(15, 20, 26, 0.94);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .sp-pic {
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px;
+    }
+
+    .sp-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .sp-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--gold), #fff1a8);
+      color: #0b0d0f;
+      font-family: var(--font-tac);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .sp-cap {
+      padding: 9px 10px 10px;
+      text-align: center;
+    }
+
+    .sp-cap .name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .sp-cap .val {
+      margin-top: 3px;
+      font-family: var(--font-tac);
+      font-size: 15px;
+      color: var(--gold-light);
+    }
+
+    /* Mini Strip of A-J Highlight Prizes */
+    .mini-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .mini-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .mini-item .pic {
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .mini-item span {
+      display: block;
+      padding: 4px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f4f1e6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Pricing Bar */
+    .pricing-strip {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr 1.3fr;
+      gap: 10px;
+    }
+
+    .price-box {
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .price-box.free {
+      background: linear-gradient(135deg, #059669, #34d399);
+      color: #052016;
+    }
+
+    .price-box.one {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #0b0d0f;
+    }
+
+    .price-box.three {
+      background: linear-gradient(135deg, #2563eb, var(--zone));
+      color: #ffffff;
+    }
+
+    .price-box.five {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #ffffff;
+      border: 2px solid var(--gold-light);
+    }
+
+    .price-box .lbl {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .price-box .amt {
+      font-family: var(--font-tac);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+
+    .price-box .sub {
+      font-size: 11.5px;
+      font-weight: 900;
+      opacity: 0.92;
+    }
+
+    /* Footer QR + Call to Action */
+    .footer-cta {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 132px;
+      gap: 18px;
+      align-items: center;
+      padding: 16px 22px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(242, 169, 0, 0.45);
+    }
+
+    .cta-text .big {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .cta-text .list {
+      font-size: 14px;
+      line-height: 1.65;
+      color: rgba(244, 241, 230, 0.88);
+    }
+
+    .cta-text .url {
+      margin-top: 8px;
+      display: inline-block;
+      font-family: var(--font-tac);
+      font-size: 19px;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      padding: 3px 10px;
+      background: rgba(242, 169, 0, 0.18);
+      border-left: 3px solid var(--gold);
+    }
+
+    .qr-box {
+      width: 132px;
+      height: 132px;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media print {
+      body { background: #000000; }
+      .toolbar { display: none; }
+      .poster {
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        min-height: 100vh;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="tool-btn" href="./index.html">← 返回抽獎網站</a>
+    <button class="tool-btn primary" type="button" onclick="window.print()">🖨 列印 / 存成 PDF 海報</button>
+  </div>
+
+  <article class="poster">
+    <div class="radar-bg"></div>
+    <div class="hazard"></div>
+
+    <div class="poster-inner">
+      <div class="top-kicker">
+        <span>2026BD.SHIUVERSE.COM // AGE 35 SPECIAL DROP</span>
+        <span class="live-pill">● TOTAL 150 DRAWS</span>
+      </div>
+
+      <div class="hero-title">
+        <div class="en">GARY'S 35TH BIRTHDAY PARTY</div>
+        <h1>空投一番賞</h1>
+        <div class="hero-banner">超過 <em>五萬元大獎</em> 等你帶回家！</div>
+      </div>
+
+      <!-- LAST ONE Giant Hachiware -->
+      <div class="lastone-box">
+        <div class="lastone-img">
+          <img src="./assets/prize-sp-hachiware.jpg" alt="LAST ONE 超大小八娃娃" />
+        </div>
+        <div class="lastone-text">
+          <span class="lastone-pill">👑 LAST ONE 最後賞</span>
+          <h2>ちいかわ 超 BIG 小八娃娃（48cm）</h2>
+          <p>不佔一般籤數！抽完第 150 抽清台英雄直接免費抱回家！</p>
+        </div>
+      </div>
+
+      <!-- Triple SP Prizes -->
+      <div>
+        <div class="sec-label">TOP 3 SP PRIZES // 三大鎮店神賞</div>
+        <div class="sp-row">
+          <div class="sp-card">
+            <div class="sp-pic">
+              <span class="sp-tag">SP-1 賞</span>
+              <img src="./assets/prize-sp-dmg.jpg" alt="壽屋 1/7 黑魔導女孩" />
+            </div>
+            <div class="sp-cap">
+              <div class="name">壽屋 1/7 黑魔導女孩</div>
+              <div class="val">最高預估 NT$3,600</div>
+            </div>
+          </div>
+
+          <div class="sp-card">
+            <div class="sp-pic">
+              <span class="sp-tag">SP-2 賞</span>
+              <img src="./assets/prize-sp-jingcheng.jpg?v=3" alt="京城之霜雙盒組" />
+            </div>
+            <div class="sp-cap">
+              <div class="name">京城之霜 頂級雙盒組</div>
+              <div class="val">官方牌價 NT$3,240</div>
+            </div>
+          </div>
+
+          <div class="sp-card">
+            <div class="sp-pic">
+              <span class="sp-tag">SP-3 賞</span>
+              <img src="./assets/prize-sp-ezreal.jpg?v=2" alt="脈衝火焰 伊澤瑞爾" />
+            </div>
+            <div class="sp-cap">
+              <div class="name">脈衝火焰 伊澤瑞爾</div>
+              <div class="val">最高預估 NT$2,500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- More Hot Prizes Strip -->
+      <div>
+        <div class="sec-label">MORE HOT LOOT // 人氣公仔 ＆ 聯名娃娃</div>
+        <div class="mini-strip">
+          <div class="mini-item"><div class="pic"><img src="./assets/prize-a-josuke.jpg" alt="東方仗助" /></div><span>A 東方仗助</span></div>
+          <div class="mini-item"><div class="pic"><img src="./assets/prize-b-jonouchi.jpg" alt="城之內" /></div><span>B 城之內</span></div>
+          <div class="mini-item"><div class="pic"><img src="./assets/prize-d-hinata.png" alt="日向翔陽" /></div><span>E 日向翔陽</span></div>
+          <div class="mini-item"><div class="pic"><img src="./assets/prize-e-killua.jpg" alt="奇犽" /></div><span>F 奇犽</span></div>
+          <div class="mini-item"><div class="pic"><img src="./assets/prize-f-kuromi.jpg?v=2" alt="小桃庫洛米" /></div><span>G 三麗鷗吉伊</span></div>
+          <div class="mini-item"><div class="pic"><img src="./assets/prize-g-doraemon.jpg?v=2" alt="哆啦A夢" /></div><span>I 哆啦A夢</span></div>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="pricing-strip">
+        <div class="price-box free">
+          <span class="lbl">🎁 入場免費抽 ×1</span>
+          <span class="amt">FREE</span>
+          <span class="sub">每人限領一次</span>
+        </div>
+        <div class="price-box one">
+          <span class="lbl">🔫 單抽 ×1</span>
+          <span class="amt">NT$150</span>
+          <span class="sub">輕鬆試手氣</span>
+        </div>
+        <div class="price-box three">
+          <span class="lbl">🔥 三連抽 ×3</span>
+          <span class="amt">NT$450</span>
+          <span class="sub">連開 3 槍</span>
+        </div>
+        <div class="price-box five">
+          <span class="lbl">💥 五連抽 ×5</span>
+          <span class="amt">NT$600</span>
+          <span class="sub">買四送一最划算！</span>
+        </div>
+      </div>
+
+      <!-- CTA + QR -->
+      <div class="footer-cta">
+        <div class="cta-text">
+          <div class="big">🏆 猜歌大賽冠軍再送「免費 3 抽」！</div>
+          <div class="list">
+            全場 <b>150 抽</b> 實物補給・含 <b>JOJO／遊戲王／排球／獵人／鬼滅／我英／三麗鷗吉伊卡哇／寶可夢／貓福珊迪／媽咪賞／PUBG 能量飲料周邊</b>！<br />
+            掃描右側 QR Code 或直接至現場 iPad mini 輪流開抽！
+          </div>
+          <div class="url">https://kuji.shiuverse.com</div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https%3A%2F%2Fkuji.shiuverse.com" alt="QR Code to kuji.shiuverse.com" />
+        </div>
+      </div>
+    </div>
+
+    <div class="hazard" style="margin-top:20px;"></div>
+  </article>
+</body>
+</html>
