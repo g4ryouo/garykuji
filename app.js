@@ -399,11 +399,11 @@ const DEFAULT_PRIZES = [
   {
     id: 'O',
     tier: '媽咪賞',
-    name: '媽咪愛心贊助賞（唐舖子刀叉組 ／ 維尼100週年陶瓷盤）',
-    subtitle: '唐舖子 Sweet day 刀叉餐具組 ／ 迪士尼小熊維尼 100週年造型陶瓷盤（各 1 個）',
-    description: '壽星媽媽愛心加碼贊助！內含唐舖子粉色 Sweet day 刀叉組（預估約 NT$199）與 7-ELEVEN 小熊維尼 100週年紀念限定款造型陶瓷盤（活動價 NT$149，轉售最高約 NT$250），共 2 個先抽先選！',
+    name: '媽咪愛心贊助賞（刀叉組 ／ 維尼盤 ／ Lay\'s 暖手寶 ／ 1500ml 水壺）',
+    subtitle: '唐舖子刀叉組 ／ 維尼100週年陶瓷盤 ／ Lay\'s 暖手寶 ／ UZSPACE 1500ml 水壺（各 1 個）',
+    description: '壽星媽媽愛心加碼贊助！內含唐舖子粉色 Sweet day 刀叉組（預估約 NT$199）、7-ELEVEN 小熊維尼 100週年造型陶瓷盤（最高約 NT$250）、Lay\'s 樂事造型暖手寶、UZSPACE 優之水之魔法師 1500ml 大容量水壺（蝶豆藍），共 4 個先抽先選！',
     maxValue: 250,
-    total: 2,
+    total: 4,
     category: 'chiikawa',
     contain: true,
     image: './assets/prize-mom-tang.jpg?v=3',
@@ -415,18 +415,20 @@ const DEFAULT_PRIZES = [
     smokeColor: 'rgba(255, 211, 77, 0.8)',
     gallery: [
       { label: '唐舖子 刀叉組', value: 199, image: './assets/prize-mom-tang.jpg?v=3' },
-      { label: '維尼 100週年陶瓷盤（隨機一款）', value: 250, image: './assets/prize-mom-pooh-official.jpg' }
+      { label: '維尼 100週年陶瓷盤（隨機一款）', value: 250, image: './assets/prize-mom-pooh-official.jpg' },
+      { label: 'Lay\'s 樂事造型暖手寶', value: 250, image: './assets/prize-mom-lays.jpg' },
+      { label: 'UZSPACE 1500ml 水壺（蝶豆藍）', value: 250, image: './assets/prize-mom-uzspace.jpg' }
     ]
   },
   {
     id: 'N',
     tier: 'N 賞',
     name: 'PUBG 戰術補給｜Red Bull ＆ 壽星私藏周邊',
-    subtitle: 'Red Bull 能量飲料 ×24 罐＋神秘戰術周邊 ×6｜拿去找承儒調酒！',
-    description: '共 30 份 PUBG 戰術補給，包含 24 罐 Red Bull 能量飲料及 6 份其他戰術周邊，先抽先選。Red Bull 可以拿去跟承儒調酒，戰場榮耀無價 😂',
+    subtitle: 'Red Bull 能量飲料 ×24 罐＋神秘戰術周邊 ×4｜拿去找承儒調酒！',
+    description: '共 28 份 PUBG 戰術補給，包含 24 罐 Red Bull 能量飲料及 4 份其他戰術周邊，先抽先選。Red Bull 可以拿去跟承儒調酒，戰場榮耀無價 😂',
     maxValue: 0,
     hideValue: true,
-    total: 30,
+    total: 28,
     category: 'small',
     wideCard: true,
     contain: true,
