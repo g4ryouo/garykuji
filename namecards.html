@@ -41,7 +41,7 @@
     const people = [
       ['IMBA','Mathew','梁廷達',''], ['麻吉們','ZOD','張博誠',''], ['IMBA','Andy','Andy Tsai',''], ['IMBA','Anne','宋安妮',''], ['IMBA','Hayes','蔡宇軒','不喝酒'], ['麻吉們','宏彬','',''], ['IMBA','KaiKai','許庭愷','司機｜不喝酒'], ['麻吉們','承儒','吳承儒',''], ['壽星','旭寶','陳冠旭',''], ['IMBA','Connie','邱郁庭','不吃海鮮'], ['IMBA','Mike','',''], ['IMBA','Koning','',''], ['麻吉們','二哈','吳政霆','不喝酒'], ['麻吉們','烏龍','莊子鈞','生魚片不吃｜炙燒可'], ['IMBA','Nicky','Nicky Pacl','素食'], ['麻吉們','小恩','',''], ['麻吉們','凱爾','',''], ['IMBA','Emily','',''], ['麻吉們','尚尚','',''], ['IMBA','Cindy','柳昕逸',''], ['麻吉們','濱濱','周澗濱',''], ['麻吉們','Lyla','楊雅琍',''], ['麻吉們','Danny','','海鮮過敏']
     ];
-    const equipment = ['LV.3 HELMET','AIRDROP','PAN','RIFLE','FLARE GUN','5.56 MM','7.62 MM','BACKPACK'];
+    const equipment = ['LV.1 HELMET','AIRDROP','PAN','RIFLE','FLARE GUN','5.56 MM','7.62 MM','LV.2 HELMET','LV.1 PACK','LV.2 PACK','LV.3 PACK'];
     for (const [index, [label, nick, real, diet]] of people.entries()) {
         const card = template.content.firstElementChild.cloneNode(true);
         const group = nick === 'KaiKai' ? '麻吉們' : label;
@@ -50,8 +50,15 @@
         const identity = card.querySelector('.identity');
         identity.textContent = nick;
         identity.classList.toggle('long', nick.length > 4);
-        const item = label === '壽星' ? 0 : (index + 1) % equipment.length;
-        card.querySelector('.equipment-icon').style.backgroundPosition = `${(item % 4) / 3 * 100}% ${Math.floor(item / 4) * 100}%`;
+        const item = label === '壽星' ? 1 : (index + 1) % equipment.length;
+        const icon = card.querySelector('.equipment-icon');
+        if (item >= 8) {
+          icon.style.backgroundImage = "url('./assets/namecard-backpacks.png')";
+          icon.style.backgroundSize = '300% 100%';
+          icon.style.backgroundPosition = `${(item - 8) * 50}% 0%`;
+        } else {
+          icon.style.backgroundPosition = `${(item % 4) / 3 * 100}% ${Math.floor(item / 4) * 100}%`;
+        }
         card.querySelector('.equipment span').textContent = equipment[item];
         if (diet) card.querySelector('.diet').innerHTML = `<span class="${diet.includes('過敏') ? 'allergy' : ''}">${diet}</span>`;
         sheet.appendChild(card);
