@@ -24,14 +24,14 @@
     .card::before { inset: 3mm 2mm 2mm; background: linear-gradient(#ffd34d,#ffd34d) left top/4mm .6mm,linear-gradient(#ffd34d,#ffd34d) left top/.6mm 4mm,linear-gradient(#ffd34d,#ffd34d) right bottom/4mm .6mm,linear-gradient(#ffd34d,#ffd34d) right bottom/.6mm 4mm; background-repeat: no-repeat; opacity: 1; }
     .card::after { height: 2mm; }
     .group { top: 4.5mm; right: 4mm; background: var(--group); color: #090b0d; border: 0; font-weight: 900; }
-    .equipment-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 27mm minmax(0,1fr); gap: 2mm; align-items: center; }
-    .equipment { display: grid; place-items: center; gap: 1mm; color: #ffd34d; font: 700 8pt/1 "Oswald", sans-serif; letter-spacing: .04em; }
-    .equipment-icon { width: 25mm; aspect-ratio: 1; background-image: url('./assets/namecard-equipment.png?v=2'); background-size: 400% 200%; border: 1px dashed #f2a900; border-radius: 50%; }
-    .identity { display: flex; justify-content: center; align-items: center; color: #ffd34d; font: 900 44pt/1.12 "Oswald", "Noto Sans TC", "Microsoft JhengHei", sans-serif; text-align: center; white-space: nowrap; }
-    .identity.latin { font-size: 32pt; }
-    .identity.long { font-size: 25pt; }
-    .diet { display: flex; justify-content: center; min-height: 7mm; align-items: center; }
-    .diet span { padding: 1mm 3mm; background: #ffcf66; color: #11161c; font-size: 10pt; font-weight: 900; }
+    .equipment-row { position: absolute; inset: 11mm 2.5mm 2.5mm; display: grid; grid-template-columns: 29mm minmax(0,1fr); gap: 1.5mm; align-items: center; }
+    .equipment { position: absolute; top: calc(50% - 2mm); transform: translateY(-50%); width: 29mm; display: grid; place-items: center; gap: .6mm; color: #ffd34d; font: 700 7pt/1 "Oswald", sans-serif; letter-spacing: .04em; }
+    .equipment-icon { width: 28mm; aspect-ratio: 1; background-image: url('./assets/namecard-equipment.png?v=2'); background-size: 400% 200%; border: 1px dashed #f2a900; border-radius: 50%; image-rendering: pixelated; }
+    .identity { grid-column: 2; width: 100%; align-self: stretch; display: flex; align-items: center; justify-content: center; padding-bottom: 1mm; }
+    .identity canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+    .diet { position: absolute; bottom: 3mm; left: 33mm; right: 3mm; display: flex; justify-content: center; align-items: center; }
+    .diet span { padding: .8mm 2mm; background: #ffcf66; color: #11161c; font-size: 9pt; font-weight: 900; }
+    .card.has-diet .identity { padding-bottom: 5mm; }
     .diet .allergy { background: #ff2d2d; color: #fff; }
     @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } body { background: #fff; } .sheet { margin: 0; display: block; } .page { break-after: page; } .page:last-child { break-after: auto; } .card { break-inside: avoid; } }
   </style>
@@ -47,6 +47,27 @@
       ['IMBA','Mathew','梁廷達',''], ['麻吉們','ZOD','張博誠',''], ['IMBA','Andy','Andy Tsai',''], ['IMBA','Anne','宋安妮',''], ['IMBA','Hayes','蔡宇軒','不喝酒'], ['麻吉們','宏彬','',''], ['IMBA','KaiKai','許庭愷','司機｜不喝酒'], ['麻吉們','承儒','吳承儒',''], ['壽星','旭寶','陳冠旭',''], ['IMBA','Connie','邱郁庭','不吃海鮮'], ['IMBA','Mike','',''], ['IMBA','Koning','',''], ['麻吉們','二哈','吳政霆','不喝酒'], ['麻吉們','烏龍','莊子鈞','生魚片不吃｜炙燒可'], ['IMBA','Nicky','Nicky Pacl','素食'], ['麻吉們','小恩','',''], ['麻吉們','凱爾','',''], ['IMBA','Emily','',''], ['麻吉們','尚尚','',''], ['IMBA','Cindy','柳昕逸',''], ['麻吉們','濱濱','周澗濱',''], ['麻吉們','Lyla','楊雅琍',''], ['麻吉們','Danny','','海鮮過敏']
     ];
     const equipment = ['LV.1 HELMET','AIRDROP','PAN','RIFLE','FLARE GUN','5.56 MM','7.62 MM','LV.2 HELMET','LV.1 PACK','LV.2 PACK','LV.3 PACK'];
+    function paintPixelName(canvas, nick) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const latin = /^[A-Za-z]+$/.test(nick);
+      let size = latin ? 54 : 52;
+      const font = latin ? '700 "Oswald", sans-serif' : '900 "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      const setFont = () => { ctx.font = font.replace(' ', ` ${size}px `); };
+      setFont();
+      while (ctx.measureText(nick).width > canvas.width - 4 && size > 12) {
+        size--;
+        setFont();
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const metrics = ctx.measureText(nick);
+      const baseline = (canvas.height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffc400';
+      ctx.fillText(nick, canvas.width / 2, Math.round(baseline));
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] = pixels.data[i] >= 128 ? 255 : 0;
+      ctx.putImageData(pixels, 0, 0);
+    }
     let page;
     for (const [index, [label, nick, real, diet]] of people.entries()) {
         if (index % 10 === 0) {
@@ -59,9 +80,16 @@
         card.classList.add(group === 'IMBA' ? 'imba' : group === '壽星' ? 'host' : 'maji');
         card.querySelector('.group').textContent = group;
         const identity = card.querySelector('.identity');
-        identity.textContent = nick;
-        identity.classList.toggle('latin', /^[A-Za-z]+$/.test(nick));
-        identity.classList.toggle('long', nick.length > 4);
+        const nameCanvas = document.createElement('canvas');
+        nameCanvas.width = 104;
+        nameCanvas.height = 58;
+        nameCanvas.setAttribute('role', 'img');
+        nameCanvas.setAttribute('aria-label', nick);
+        nameCanvas.textContent = nick;
+        identity.appendChild(nameCanvas);
+        paintPixelName(nameCanvas, nick);
+        const nameFont = /^[A-Za-z]+$/.test(nick) ? '700 54px Oswald' : '900 52px "Noto Sans TC"';
+        document.fonts.load(nameFont, nick).then(() => paintPixelName(nameCanvas, nick)).catch(() => {});
         const item = label === '壽星' ? 1 : (index + 1) % equipment.length;
         const icon = card.querySelector('.equipment-icon');
         if (item >= 8) {
@@ -72,7 +100,10 @@
           icon.style.backgroundPosition = `${(item % 4) / 3 * 100}% ${Math.floor(item / 4) * 100}%`;
         }
         card.querySelector('.equipment span').textContent = equipment[item];
-        if (diet) card.querySelector('.diet').innerHTML = `<span class="${diet.includes('過敏') ? 'allergy' : ''}">${diet}</span>`;
+        if (diet) {
+          card.classList.add('has-diet');
+          card.querySelector('.diet').innerHTML = `<span class="${diet.includes('過敏') ? 'allergy' : ''}">${diet}</span>`;
+        }
         page.appendChild(card);
     }
   </script>
