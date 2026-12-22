@@ -19,8 +19,12 @@
     .host { --group: #ffd34d; }
     .eyebrow { font: 700 7pt/1.4 "Oswald", sans-serif; letter-spacing: .11em; color: #ffd34d; }
     .group { position: absolute; right: 5mm; top: 4mm; font: 700 10pt/1.2 "Oswald", "Noto Sans TC", sans-serif; color: var(--group); border: .3mm solid var(--group); padding: 1mm 2mm; }
-    .identity { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #f4f1e6; font: 900 31pt/1.15 "Oswald", "Noto Sans TC", "Microsoft JhengHei", sans-serif; text-align: center; }
-    .identity small { display: block; font: 500 10pt/1.5 "Noto Sans TC", sans-serif; color: #b6b5ad; margin-top: 1mm; }
+    .card { background-color: #0b0d0f; background-image: linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size: 4mm 4mm; border-color: var(--group); }
+    .equipment-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 28mm minmax(0,1fr); gap: 3mm; align-items: center; }
+    .equipment { display: grid; place-items: center; gap: 1mm; color: #ffd34d; font: 700 8pt/1 "Oswald", sans-serif; letter-spacing: .04em; }
+    .equipment-icon { width: 26mm; aspect-ratio: 1; background-image: url('./assets/namecard-equipment.png'); background-size: 400% 200%; border: 1px solid #f2a90070; }
+    .identity { display: flex; justify-content: center; align-items: center; color: #ffd34d; font: 900 36pt/1.12 "Oswald", "Noto Sans TC", "Microsoft JhengHei", sans-serif; text-align: center; white-space: nowrap; }
+    .identity.long { font-size: 25pt; }
     .diet { display: flex; justify-content: center; min-height: 7mm; align-items: center; }
     .diet span { padding: 1mm 3mm; background: #ffcf66; color: #11161c; font-size: 10pt; font-weight: 900; }
     .diet .allergy { background: #ff2d2d; color: #fff; }
@@ -29,7 +33,7 @@
 </head>
 <body>
   <main class="sheet" aria-label="生日趴現場名牌">
-    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY<br>空投一番賞 // PLAYER TAG</div><div class="group"></div><div class="identity"></div><div class="diet"></div></article></template>
+    <template id="cardTemplate"><article class="card"><div class="eyebrow">GARY'S 35TH BIRTHDAY<br>空投一番賞 // PLAYER TAG</div><div class="group"></div><div class="equipment-row"><div class="equipment"><div class="equipment-icon"></div><span></span></div><div class="identity"></div></div><div class="diet"></div></article></template>
   </main>
   <script>
     const sheet = document.querySelector('.sheet');
@@ -37,12 +41,18 @@
     const people = [
       ['IMBA','Mathew','梁廷達',''], ['麻吉們','ZOD','張博誠',''], ['IMBA','Andy','Andy Tsai',''], ['IMBA','Anne','宋安妮',''], ['IMBA','Hayes','蔡宇軒','不喝酒'], ['麻吉們','宏彬','',''], ['IMBA','KaiKai','許庭愷','司機｜不喝酒'], ['麻吉們','承儒','吳承儒',''], ['壽星','旭寶','陳冠旭',''], ['IMBA','Connie','邱郁庭','不吃海鮮'], ['IMBA','Mike','',''], ['IMBA','Koning','',''], ['麻吉們','二哈','吳政霆','不喝酒'], ['麻吉們','烏龍','莊子鈞','生魚片不吃｜炙燒可'], ['IMBA','Nicky','Nicky Pacl','素食'], ['麻吉們','小恩','',''], ['麻吉們','凱爾','',''], ['IMBA','Emily','',''], ['麻吉們','尚尚','',''], ['IMBA','Cindy','柳昕逸',''], ['麻吉們','濱濱','周澗濱',''], ['麻吉們','Lyla','楊雅琍',''], ['麻吉們','Danny','','海鮮過敏']
     ];
-    for (const [label, nick, real, diet] of people) {
+    const equipment = ['LV.3 HELMET','AIRDROP','PAN','RIFLE','FLARE GUN','5.56 MM','7.62 MM','BACKPACK'];
+    for (const [index, [label, nick, real, diet]] of people.entries()) {
         const card = template.content.firstElementChild.cloneNode(true);
         const group = nick === 'KaiKai' ? '麻吉們' : label;
         card.classList.add(group === 'IMBA' ? 'imba' : group === '壽星' ? 'host' : 'maji');
         card.querySelector('.group').textContent = group;
-        card.querySelector('.identity').innerHTML = `${nick}${real ? `<small>${real}</small>` : ''}`;
+        const identity = card.querySelector('.identity');
+        identity.textContent = nick;
+        identity.classList.toggle('long', nick.length > 4);
+        const item = label === '壽星' ? 0 : (index + 1) % equipment.length;
+        card.querySelector('.equipment-icon').style.backgroundPosition = `${(item % 4) / 3 * 100}% ${Math.floor(item / 4) * 100}%`;
+        card.querySelector('.equipment span').textContent = equipment[item];
         if (diet) card.querySelector('.diet').innerHTML = `<span class="${diet.includes('過敏') ? 'allergy' : ''}">${diet}</span>`;
         sheet.appendChild(card);
     }
